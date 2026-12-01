@@ -644,6 +644,20 @@
   "topupConfirmAmount": "To‘ldirish summasi",
   "topupConfirmNewBalance": "Yangi balans",
   "topupConfirmBonus": "Bonus",
+  "topupBonusNext": "Yana {amount} naqd qo‘shilsa — bonus {bonus}",
+  "@topupBonusNext": {
+    "placeholders": {
+      "amount": {"type": "String"},
+      "bonus": {"type": "String"}
+    }
+  },
+  "topupBonusCashPartOnly": "Bonus faqat naqd qismiga beriladi",
+  "topupBonusCardNone": "Karta bilan to‘ldirishda bonus yo‘q. Naqd bo‘lsa: +{bonus}",
+  "@topupBonusCardNone": {
+    "placeholders": {
+      "bonus": {"type": "String"}
+    }
+  },
   "topupConfirmAction": "To‘ldirish",
   "topupConfirmWarning": "Tasdiqlagandan keyin summa mijoz balansiga qo‘shiladi. Xato bo‘lsa, chekni “Tahrirlash” orqali to‘g‘irlash mumkin.",
   "topupConfirmMethod": "To‘lov usuli",

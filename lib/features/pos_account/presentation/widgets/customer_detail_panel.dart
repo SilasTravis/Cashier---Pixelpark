@@ -30,6 +30,7 @@ import '../../domain/playing_child.dart';
 import '../../domain/pos_entry.dart';
 import '../../domain/promo_code_check.dart';
 import '../../domain/subscription.dart';
+import '../../domain/top_up_bonus.dart';
 import 'account_ui.dart';
 import 'balance_switch.dart';
 import 'check_discount_sheet.dart';
@@ -38,6 +39,7 @@ import 'services_section.dart';
 import 'group_count_dialog.dart';
 import 'entry_discount_dialog.dart';
 import 'confirm_topup_dialog.dart';
+import 'topup_bonus_hint.dart';
 import '../bloc/pos_account_bloc.dart';
 import 'plan_conflict_dialog.dart';
 import 'promo_code_picker_dialog.dart';
@@ -4624,6 +4626,13 @@ class _BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalization.of(context);
     final p = PosPalette.of(context);
+    final bonusCashUzs = topUpBonusCashUzs(
+      card: method == PaymentMethod.card,
+      mixed: method == PaymentMethod.split,
+      amountUzs: amount,
+      typedCashUzs: split.cashUzs,
+    );
+    final bonusUzs = topUpBonusFor(bonusCashUzs);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -4675,6 +4684,12 @@ class _BalanceCard extends StatelessWidget {
             onChanged: onAmountChanged,
           ),
         ],
+        const SizedBox(height: 10),
+        TopupBonusHint(
+          method: method,
+          amountUzs: amount,
+          bonusCashUzs: bonusCashUzs,
+        ),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.only(top: 12),
@@ -4686,7 +4701,7 @@ class _BalanceCard extends StatelessWidget {
               Text(l10n.newBalance, style: p.bodyMuted),
               const Spacer(),
               Text(
-                formatUzs(customer.balance + amount),
+                formatUzs(customer.balance + amount + bonusUzs),
                 style: AppTextStyles.h4.copyWith(
                   fontWeight: FontWeight.w700,
                   color: p.accentStrong,

@@ -2524,6 +2524,36 @@ class AppLocalization {
     return Intl.message('Bonus', name: 'topupConfirmBonus', desc: '', args: []);
   }
 
+  /// `{amount} more in cash — bonus {bonus}`
+  String topupBonusNext(String amount, String bonus) {
+    return Intl.message(
+      '$amount more in cash — bonus $bonus',
+      name: 'topupBonusNext',
+      desc: '',
+      args: [amount, bonus],
+    );
+  }
+
+  /// `Only the cash part earns the bonus`
+  String get topupBonusCashPartOnly {
+    return Intl.message(
+      'Only the cash part earns the bonus',
+      name: 'topupBonusCashPartOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No bonus for a card top-up. In cash: +{bonus}`
+  String topupBonusCardNone(String bonus) {
+    return Intl.message(
+      'No bonus for a card top-up. In cash: +$bonus',
+      name: 'topupBonusCardNone',
+      desc: '',
+      args: [bonus],
+    );
+  }
+
   /// `Top up`
   String get topupConfirmAction {
     return Intl.message(

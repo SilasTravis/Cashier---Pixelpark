@@ -568,6 +568,20 @@
   "topupConfirmAmount": "Top-up amount",
   "topupConfirmNewBalance": "New balance",
   "topupConfirmBonus": "Bonus",
+  "topupBonusNext": "{amount} more in cash — bonus {bonus}",
+  "@topupBonusNext": {
+    "placeholders": {
+      "amount": {"type": "String"},
+      "bonus": {"type": "String"}
+    }
+  },
+  "topupBonusCashPartOnly": "Only the cash part earns the bonus",
+  "topupBonusCardNone": "No bonus for a card top-up. In cash: +{bonus}",
+  "@topupBonusCardNone": {
+    "placeholders": {
+      "bonus": {"type": "String"}
+    }
+  },
   "topupConfirmAction": "Top up",
   "topupConfirmWarning": "Once confirmed the amount is credited to the customer's balance. If it is wrong, the receipt can be put right with Edit.",
   "topupConfirmMethod": "Payment method",

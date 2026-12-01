@@ -301,13 +301,19 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m121(reason) =>
       "Не удалось синхронизировать: ${reason}. Офлайн-режим продолжается.";
 
-  static String m122(code) => "Код: ${code}";
+  static String m122(bonus) =>
+      "При пополнении картой бонуса нет. Наличными: +${bonus}";
 
-  static String m123(version) => "Доступна новая версия: ${version}";
+  static String m123(amount, bonus) =>
+      "Ещё ${amount} наличными — бонус ${bonus}";
 
-  static String m124(paid, due) => "Уже оплачено ${paid} — доплата: ${due}.";
+  static String m124(code) => "Код: ${code}";
 
-  static String m125(name) =>
+  static String m125(version) => "Доступна новая версия: ${version}";
+
+  static String m126(paid, due) => "Уже оплачено ${paid} — доплата: ${due}.";
+
+  static String m127(name) =>
       "«${name}» уже на активном VIP-тарифе — повторная оплата не взимается.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -1348,6 +1354,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("Пополнить"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Пополнить баланс"),
+    "topupBonusCardNone": m122,
+    "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
+      "Бонус начисляется только на наличную часть",
+    ),
+    "topupBonusNext": m123,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("Пополнить"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage(
       "Сумма пополнения",
@@ -1418,8 +1429,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Чтобы отправить заново, перейдите в онлайн-режим",
     ),
-    "unsyncedSupportCode": m122,
-    "updateAvailable": m123,
+    "unsyncedSupportCode": m124,
+    "updateAvailable": m125,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Отмена"),
     "updateCheck": MessageLookupByLibrary.simpleMessage("Проверить обновления"),
     "updateConfirm": MessageLookupByLibrary.simpleMessage("Продолжить"),
@@ -1461,9 +1472,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Автообновление работает только в Windows",
     ),
-    "upgradeCredit": m124,
+    "upgradeCredit": m126,
     "version": MessageLookupByLibrary.simpleMessage("Версия"),
-    "vipAlreadyActive": m125,
+    "vipAlreadyActive": m127,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "Стоимость VIP-тарифа списывается с баланса сразу при печати.",
     ),

@@ -298,13 +298,18 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m121(reason) => "Could not sync: ${reason}. Staying offline.";
 
-  static String m122(code) => "Code: ${code}";
+  static String m122(bonus) => "No bonus for a card top-up. In cash: +${bonus}";
 
-  static String m123(version) => "New version available: ${version}";
+  static String m123(amount, bonus) =>
+      "${amount} more in cash — bonus ${bonus}";
 
-  static String m124(paid, due) => "${paid} already paid — surcharge: ${due}.";
+  static String m124(code) => "Code: ${code}";
 
-  static String m125(name) =>
+  static String m125(version) => "New version available: ${version}";
+
+  static String m126(paid, due) => "${paid} already paid — surcharge: ${due}.";
+
+  static String m127(name) =>
       "«${name}» already has an active VIP tariff — no second charge.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -1289,6 +1294,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("Top up"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Top up balance"),
+    "topupBonusCardNone": m122,
+    "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
+      "Only the cash part earns the bonus",
+    ),
+    "topupBonusNext": m123,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("Top up"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage("Top-up amount"),
     "topupConfirmBonus": MessageLookupByLibrary.simpleMessage("Bonus"),
@@ -1349,8 +1359,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Switch to online mode to resend",
     ),
-    "unsyncedSupportCode": m122,
-    "updateAvailable": m123,
+    "unsyncedSupportCode": m124,
+    "updateAvailable": m125,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "updateCheck": MessageLookupByLibrary.simpleMessage("Check for updates"),
     "updateConfirm": MessageLookupByLibrary.simpleMessage("Continue"),
@@ -1392,9 +1402,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Automatic updates work on Windows only",
     ),
-    "upgradeCredit": m124,
+    "upgradeCredit": m126,
     "version": MessageLookupByLibrary.simpleMessage("Version"),
-    "vipAlreadyActive": m125,
+    "vipAlreadyActive": m127,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "The VIP tariff is debited from the balance immediately when printed.",
     ),

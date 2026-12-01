@@ -568,6 +568,20 @@
   "topupConfirmAmount": "Сумма пополнения",
   "topupConfirmNewBalance": "Новый баланс",
   "topupConfirmBonus": "Бонус",
+  "topupBonusNext": "Ещё {amount} наличными — бонус {bonus}",
+  "@topupBonusNext": {
+    "placeholders": {
+      "amount": {"type": "String"},
+      "bonus": {"type": "String"}
+    }
+  },
+  "topupBonusCashPartOnly": "Бонус начисляется только на наличную часть",
+  "topupBonusCardNone": "При пополнении картой бонуса нет. Наличными: +{bonus}",
+  "@topupBonusCardNone": {
+    "placeholders": {
+      "bonus": {"type": "String"}
+    }
+  },
   "topupConfirmAction": "Пополнить",
   "topupConfirmWarning": "После подтверждения сумма зачислится на баланс клиента. Если она неверна, чек можно исправить через «Редактировать».",
   "topupConfirmMethod": "Способ оплаты",

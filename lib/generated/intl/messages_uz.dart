@@ -300,14 +300,20 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m121(reason) =>
       "Sinxronlab bo‘lmadi: ${reason}. Offline rejim davom etadi.";
 
-  static String m122(code) => "Kod: ${code}";
+  static String m122(bonus) =>
+      "Karta bilan to‘ldirishda bonus yo‘q. Naqd bo‘lsa: +${bonus}";
 
-  static String m123(version) => "Yangi versiya mavjud: ${version}";
+  static String m123(amount, bonus) =>
+      "Yana ${amount} naqd qo‘shilsa — bonus ${bonus}";
 
-  static String m124(paid, due) =>
+  static String m124(code) => "Kod: ${code}";
+
+  static String m125(version) => "Yangi versiya mavjud: ${version}";
+
+  static String m126(paid, due) =>
       "${paid} allaqachon to‘langan — qo‘shimcha to‘lov: ${due}.";
 
-  static String m125(name) =>
+  static String m127(name) =>
       "«${name}» allaqachon faol VIP tarifda — qayta to‘lov olinmaydi.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -1332,6 +1338,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("To‘ldirish"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Balansni to‘ldirish"),
+    "topupBonusCardNone": m122,
+    "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
+      "Bonus faqat naqd qismiga beriladi",
+    ),
+    "topupBonusNext": m123,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("To‘ldirish"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage(
       "To‘ldirish summasi",
@@ -1402,8 +1413,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Qayta yuborish uchun avval onlayn rejimga o‘ting",
     ),
-    "unsyncedSupportCode": m122,
-    "updateAvailable": m123,
+    "unsyncedSupportCode": m124,
+    "updateAvailable": m125,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Bekor qilish"),
     "updateCheck": MessageLookupByLibrary.simpleMessage(
       "Yangilanishni tekshirish",
@@ -1449,9 +1460,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Avtomatik yangilash faqat Windows’da ishlaydi",
     ),
-    "upgradeCredit": m124,
+    "upgradeCredit": m126,
     "version": MessageLookupByLibrary.simpleMessage("Versiya"),
-    "vipAlreadyActive": m125,
+    "vipAlreadyActive": m127,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "VIP tarif puli chop etilganda balansdan darhol yechiladi.",
     ),
