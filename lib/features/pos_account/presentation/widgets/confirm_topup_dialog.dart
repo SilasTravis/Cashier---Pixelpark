@@ -31,8 +31,9 @@ Future<bool?> showConfirmTopupDialog(
           '${l10n.paymentCard} ${formatUzs(cardUzs)}',
   };
 
-  // The bonus is paid only for an all-cash top-up (backend rule).
-  final bonusUzs = cardUzs == 0 ? topUpBonusFor(amountUzs) : 0;
+  // Only the cash part earns the bonus (backend rule): all-cash → bonus of
+  // the whole amount, mixed → bonus of its cash part, card-only → none.
+  final bonusUzs = topUpBonusFor(cashUzs);
   final p = PosPalette.of(context);
   return showDialog<bool>(
     context: context,

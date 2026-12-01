@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The top-up bonus is paid only for an all-cash top-up; the confirm dialog
-/// must promise exactly what the backend will credit.
+/// Only the cash part of a top-up earns the bonus (all-cash: whole amount,
+/// mixed: its cash part, card: none); the confirm dialog must promise
+/// exactly what the backend will credit.
 void main() {
   Future<void> open(
     WidgetTester tester, {
@@ -57,12 +58,62 @@ void main() {
     expect(find.text('Bonus'), findsNothing);
   });
 
-  testWidgets('mixed cash+card shows no bonus', (tester) async {
+  testWidgets('mixed 300 000 cash + 200 000 card shows the 50 000 bonus', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      cashUzs: 300000,
+      cardUzs: 200000,
+      method: PaymentMethod.split,
+    );
+    expect(find.text('Bonus'), findsOneWidget);
+    expect(find.text("+50 000 so'm"), findsOneWidget);
+    // 100 000 + 500 000 + 50 000
+    expect(find.textContaining('650 000'), findsOneWidget);
+  });
+
+  testWidgets('mixed 1 000 000 cash + 1 card shows the 500 000 bonus', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      cashUzs: 1000000,
+      cardUzs: 1,
+      method: PaymentMethod.split,
+    );
+    expect(find.text("+500 000 so'm"), findsOneWidget);
+  });
+
+  testWidgets('mixed with cash under 300 000 shows no bonus', (tester) async {
+    await open(
+      tester,
+      cashUzs: 299999,
+      cardUzs: 700001,
+      method: PaymentMethod.split,
+    );
+    expect(find.text('Bonus'), findsNothing);
+  });
+
+  testWidgets('mixed 400 000 cash + 100 000 card earns the 300k tier only', (
+    tester,
+  ) async {
     await open(
       tester,
       cashUzs: 400000,
       cardUzs: 100000,
       method: PaymentMethod.split,
+    );
+    expect(find.text("+50 000 so'm"), findsOneWidget);
+    expect(find.text("+200 000 so'm"), findsNothing);
+  });
+
+  testWidgets('card 2 500 000 shows no bonus', (tester) async {
+    await open(
+      tester,
+      cashUzs: 0,
+      cardUzs: 2500000,
+      method: PaymentMethod.card,
     );
     expect(find.text('Bonus'), findsNothing);
   });
