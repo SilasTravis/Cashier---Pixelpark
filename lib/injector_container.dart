@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'constants/app_constants.dart';
 import 'core/connectivity/connectivity_monitor.dart';
+import 'core/connectivity/outage_tracker.dart';
 import 'core/lan_bridge/lan_bridge_control_client.dart';
 import 'core/lan_bridge/terminal_token_issuer.dart';
 import 'core/local_source/local_source.dart';
@@ -118,7 +119,28 @@ Future<void> init() async {
   _visitHistoryFeature();
   _birthdayPartiesFeature();
   _terminalFeature(packageInfo.version);
+  _connectivityFeature(packageInfo.version);
   _lanBridgeFeature(packageInfo.version);
+}
+
+/// Lazy and not started here (see [_terminalFeature]): `main()` starts it.
+void _connectivityFeature(String appVersion) {
+  String apiBaseUrl() =>
+      sl<LocalSource>().getApiBaseUrl() ?? AppConstants.defaultApiBaseUrl;
+  sl.registerLazySingleton<OutageTracker>(
+    () => OutageTracker(
+      events: sl<ConnectivityMonitor>().events,
+      modeStates: sl<AppModeCubit>().stream,
+      box: sl<LocalSource>().box,
+      api: sl<Dio>(),
+      hasSession: () => sl<LocalSource>().getAccessToken() != null,
+      terminalId: sl<LocalSource>().getTerminalId,
+      appVersion: appVersion,
+      hostname: () => Platform.localHostname,
+      apiHost: () => Uri.tryParse(apiBaseUrl())?.host,
+    ),
+    dispose: (tracker) => tracker.dispose(),
+  );
 }
 
 /// Lazy and not started here: `main()` starts it, so `init()` in tests
@@ -236,6 +258,7 @@ void _offlineFeature() {
       store: sl(),
       sync: sl<OfflineSyncService>().sync,
       currentCashierId: () => sl<LocalSource>().getCashierId(),
+      setFastPolling: sl<ConnectivityMonitor>().setFastPolling,
     ),
   );
 }

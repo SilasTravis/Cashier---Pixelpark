@@ -74,6 +74,71 @@ void main() {
       },
     );
 
+    test('fast polling notices the return within the fast interval', () {
+      fakeAsync((async) {
+        var up = false;
+        final monitor = ConnectivityMonitor(probe: () async => up);
+        final events = <ConnectivityEvent>[];
+        monitor.events.listen(events.add);
+        monitor.start();
+
+        monitor.setFastPolling(true);
+        async.flushMicrotasks();
+        up = true;
+        async.elapse(const Duration(seconds: 2));
+        expect(events.last, const ConnectivityEvent(reachable: true));
+
+        // Back to the slow interval: nothing more for 14 s.
+        monitor.setFastPolling(false);
+        final count = events.length;
+        async.elapse(const Duration(seconds: 14));
+        expect(events.length, count);
+        async.elapse(const Duration(seconds: 1));
+        expect(events.length, count + 1);
+        monitor.stop();
+      });
+    });
+
+    test('an outage event names the failing call and its error', () async {
+      final monitor = ConnectivityMonitor(probe: () async => true);
+      final next = monitor.events.first;
+      monitor.reportRequestFailure(
+        DioException(
+          requestOptions: RequestOptions(
+            path: '/v1/pos/sales',
+            method: 'POST',
+            baseUrl: 'https://api.example.uz',
+          ),
+          type: DioExceptionType.connectionError,
+          error: const SocketException(
+            'Connection failed',
+            osError: OSError('Network is unreachable', 101),
+          ),
+        ),
+      );
+      final failure = (await next).failure!;
+      expect(failure.source, 'POST /v1/pos/sales');
+      expect(failure.errorType, 'connectionError');
+      expect(failure.errorMessage, contains('OS 101: Network is unreachable'));
+    });
+
+    test('a failed health poll carries its error', () {
+      fakeAsync((async) {
+        final monitor = ConnectivityMonitor(
+          probe: () async => throw const HealthCheckException(502),
+          failuresBeforeUnreachable: 1,
+        );
+        final events = <ConnectivityEvent>[];
+        monitor.events.listen(events.add);
+        monitor.start();
+        async.elapse(const Duration(seconds: 15));
+        final failure = events.single.failure!;
+        expect(failure.source, 'GET /health');
+        expect(failure.statusCode, 502);
+        monitor.stop();
+      });
+    });
+
     test('checkNow returns the probe answer without emitting', () async {
       final monitor = ConnectivityMonitor(probe: () async => true);
       final events = <ConnectivityEvent>[];
@@ -181,7 +246,7 @@ void main() {
     test('reports a connection error and passes every error on', () {
       var reports = 0;
       var passedOn = 0;
-      final interceptor = ConnectivityInterceptor(() => reports++);
+      final interceptor = ConnectivityInterceptor((_) => reports++);
       final handler = _Handler(() => passedOn++);
 
       interceptor.onError(error(DioExceptionType.connectionError), handler);
@@ -194,7 +259,7 @@ void main() {
     test('a background-tagged connection error does not report', () {
       var reports = 0;
       var passedOn = 0;
-      final interceptor = ConnectivityInterceptor(() => reports++);
+      final interceptor = ConnectivityInterceptor((_) => reports++);
       final handler = _Handler(() => passedOn++);
 
       interceptor.onError(

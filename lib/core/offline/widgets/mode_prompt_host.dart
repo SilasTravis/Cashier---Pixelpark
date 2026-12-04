@@ -7,6 +7,7 @@ import '../../../generated/l10n.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/nocturne_colors.dart';
 import '../app_mode_cubit.dart';
+import 'reconnecting_dialog.dart';
 
 /// Renders [AppModeCubit]'s prompts as confirm dialogs and shows each sync
 /// result once. Lives in the shell so dialogs only appear to a signed-in
@@ -39,17 +40,28 @@ class _ModePromptHostState extends State<ModePromptHost> {
     final l10n = AppLocalization.of(context);
     switch (state.prompt) {
       case ModePrompt.goOffline:
-        final yes = await _confirm(
-          icon: PhosphorIconsRegular.wifiSlash,
-          title: l10n.offlinePromptTitle,
-          body: l10n.offlinePromptBody,
-          accept: l10n.offlinePromptAccept,
-          decline: l10n.offlinePromptDecline,
-        );
-        if (yes) {
-          await cubit.acceptOffline();
-        } else {
-          cubit.declineOffline();
+        // Wait for the connection first; going offline is the fallback.
+        _open = true;
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        final result = await ReconnectingDialog.show(context);
+        _open = false;
+        switch (result) {
+          case ReconnectingResult.reconnected:
+            messenger?.showSnackBar(
+              SnackBar(
+                backgroundColor: NocturneColors.success,
+                duration: const Duration(seconds: 2),
+                content: Text(l10n.connectionRestored),
+              ),
+            );
+          case ReconnectingResult.goOffline:
+            await cubit.acceptOffline();
+          case ReconnectingResult.hide:
+            // The prompt may already be gone if the network came back
+            // during the tap.
+            if (cubit.state.prompt == ModePrompt.goOffline) {
+              cubit.declineOffline();
+            }
         }
         _recheck();
       case ModePrompt.goOnline:

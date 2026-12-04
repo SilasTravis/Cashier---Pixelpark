@@ -2694,6 +2694,86 @@ class AppLocalization {
     );
   }
 
+  /// `Reconnecting…`
+  String get reconnectingTitle {
+    return Intl.message(
+      'Reconnecting…',
+      name: 'reconnectingTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The connection to the server dropped. The till is waiting for the internet — as soon as it is back this window closes by itself and work carries on. Nothing to do.`
+  String get reconnectingBody {
+    return Intl.message(
+      'The connection to the server dropped. The till is waiting for the internet — as soon as it is back this window closes by itself and work carries on. Nothing to do.',
+      name: 'reconnectingBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Waiting for {seconds} s`
+  String reconnectingElapsed(int seconds) {
+    return Intl.message(
+      'Waiting for $seconds s',
+      name: 'reconnectingElapsed',
+      desc: '',
+      args: [seconds],
+    );
+  }
+
+  /// `The internet is taking a while. To keep selling, you can switch to offline mode.`
+  String get reconnectingLongHint {
+    return Intl.message(
+      'The internet is taking a while. To keep selling, you can switch to offline mode.',
+      name: 'reconnectingLongHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Go offline`
+  String get reconnectingGoOffline {
+    return Intl.message(
+      'Go offline',
+      name: 'reconnectingGoOffline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide`
+  String get reconnectingHide {
+    return Intl.message('Hide', name: 'reconnectingHide', desc: '', args: []);
+  }
+
+  /// `Internet is back — carrying on`
+  String get connectionRestored {
+    return Intl.message(
+      'Internet is back — carrying on',
+      name: 'connectionRestored',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `INTERNET IS BACK · {count} sales waiting to be sent`
+  String offlineBannerNetworkBack(int count) {
+    return Intl.message(
+      'INTERNET IS BACK · $count sales waiting to be sent',
+      name: 'offlineBannerNetworkBack',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Go online`
+  String get goOnlineNow {
+    return Intl.message('Go online', name: 'goOnlineNow', desc: '', args: []);
+  }
+
   /// `Sync result`
   String get syncResultTitle {
     return Intl.message(

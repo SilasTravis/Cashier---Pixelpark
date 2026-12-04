@@ -60,58 +60,102 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('an outage asks before going offline', (tester) async {
+  // The reconnecting dialog's progress bar never settles: pump a few frames
+  // instead of pumpAndSettle while it is up.
+  Future<void> frames(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  void outage() => events.add(
+    const ConnectivityEvent(reachable: false, fromUserRequest: true),
+  );
+
+  testWidgets('an outage waits for the internet and carries on by itself', (
+    tester,
+  ) async {
     await pump(tester);
 
-    events.add(
-      const ConnectivityEvent(reachable: false, fromUserRequest: true),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('No internet connection'), findsOneWidget);
+    outage();
+    await frames(tester);
+    expect(find.text('Reconnecting…'), findsOneWidget);
 
-    await tester.tap(find.text('Yes, go offline'));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Waiting for 3 s'), findsOneWidget);
+
+    // The internet comes back: the dialog closes on its own, still online.
+    events.add(const ConnectivityEvent(reachable: true));
+    await frames(tester);
+    expect(find.text('Reconnecting…'), findsNothing);
+    expect(cubit.state.mode, AppMode.online);
+    expect(cubit.state.prompt, ModePrompt.none);
+    expect(find.text('Internet is back — carrying on'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(cubit.state.mode, AppMode.offline);
-    expect(find.text('No internet connection'), findsNothing);
   });
 
-  testWidgets('declining keeps the till online', (tester) async {
+  testWidgets('a long wait suggests offline mode; the cashier can go offline', (
+    tester,
+  ) async {
     await pump(tester);
 
-    events.add(
-      const ConnectivityEvent(reachable: false, fromUserRequest: true),
+    outage();
+    await frames(tester);
+    expect(
+      find.text(
+        'The internet is taking a while. To keep selling, you can '
+        'switch to offline mode.',
+      ),
+      findsNothing,
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('No'));
+
+    await tester.pump(const Duration(seconds: 11));
+    expect(
+      find.text(
+        'The internet is taking a while. To keep selling, you can '
+        'switch to offline mode.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Go offline'));
+    await frames(tester);
+    expect(cubit.state.mode, AppMode.offline);
+    expect(find.text('Reconnecting…'), findsNothing);
+  });
+
+  testWidgets('hiding keeps the till online', (tester) async {
+    await pump(tester);
+
+    outage();
+    await frames(tester);
+    await tester.tap(find.text('Hide'));
     await tester.pumpAndSettle();
 
     expect(cubit.state.mode, AppMode.online);
+    expect(find.text('Reconnecting…'), findsNothing);
   });
 
   testWidgets(
-    'a sync report that arrives while a confirm dialog is open is shown '
-    'once the dialog closes',
+    'a sync report that arrives while the reconnecting dialog is open is '
+    'shown once it closes',
     (tester) async {
       await pump(tester);
 
-      events.add(
-        const ConnectivityEvent(reachable: false, fromUserRequest: true),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('No internet connection'), findsOneWidget);
+      outage();
+      await frames(tester);
+      expect(find.text('Reconnecting…'), findsOneWidget);
 
-      // The internet comes back behind the dialog (the cubit drops the
-      // prompt) and then the Unsynced page's Retry finishes: by the time the
-      // cashier answers, neither the prompt nor the report changes again.
-      events.add(const ConnectivityEvent(reachable: true));
-      await tester.pumpAndSettle();
-      expect(cubit.state.prompt, ModePrompt.none);
+      // The Unsynced page's Retry finishes behind the dialog.
       await cubit.retry();
-      await tester.pumpAndSettle();
+      await frames(tester);
       expect(cubit.state.lastReport, isNotNull);
       expect(find.text('2 sales synced, 0 failed.'), findsNothing);
 
-      await tester.tap(find.text('No'));
+      events.add(const ConnectivityEvent(reachable: true));
+      await frames(tester);
+      await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
 
       expect(find.text('2 sales synced, 0 failed.'), findsOneWidget);

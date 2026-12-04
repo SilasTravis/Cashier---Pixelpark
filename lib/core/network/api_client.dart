@@ -16,7 +16,7 @@ import 'token_refresher.dart';
 Dio buildDio(
   LocalSource localSource,
   TokenRefresher tokenRefresher, {
-  void Function()? onConnectionFailure,
+  void Function(DioException error)? onConnectionFailure,
 }) {
   final dio =
       Dio(

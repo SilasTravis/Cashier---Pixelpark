@@ -15,6 +15,12 @@ typedef RunSync =
 
 /// App-wide online/offline mode. Never switches on its own: it raises a
 /// [ModePrompt] and waits for the cashier to confirm (spec D13).
+///
+/// [ModePrompt.goOffline] is shown as a "reconnecting" dialog: while it is up
+/// the monitor polls fast, and the first reachable answer clears the prompt,
+/// so a short blip passes without the cashier doing anything. Offline, the
+/// monitor polls fast too and [AppModeState.networkBack] lights the banner
+/// the moment the server answers again.
 class AppModeCubit extends Cubit<AppModeState> {
   AppModeCubit({
     required Stream<ConnectivityEvent> connectivity,
@@ -23,8 +29,10 @@ class AppModeCubit extends Cubit<AppModeState> {
     required RunSync sync,
     required String? Function() currentCashierId,
     DateTime Function()? clock,
+    void Function(bool fast)? setFastPolling,
     this.postponeFor = const Duration(minutes: 5),
   }) : _checkNow = checkNow, // ignore: prefer_initializing_formals
+       _setFastPolling = setFastPolling, // ignore: prefer_initializing_formals
        _store = store,
        _sync = sync, // ignore: prefer_initializing_formals
        _cashierId = currentCashierId, // ignore: prefer_initializing_formals
@@ -37,7 +45,11 @@ class AppModeCubit extends Cubit<AppModeState> {
     _subscription = connectivity.listen(_onConnectivity);
     _store.addListener(refreshCounts);
     refreshCounts();
+    _syncPolling(state);
   }
+
+  final void Function(bool fast)? _setFastPolling;
+  bool? _fastPolling;
 
   final Duration postponeFor;
   final Future<bool> Function() _checkNow;
@@ -49,6 +61,25 @@ class AppModeCubit extends Cubit<AppModeState> {
 
   DateTime? _declinedAt;
   DateTime? _postponedAt;
+
+  /// Fast polling while waiting for the connection: the reconnecting dialog
+  /// is up, or the till is offline and the network is not back yet.
+  static bool _wantsFastPolling(AppModeState state) =>
+      state.prompt == ModePrompt.goOffline ||
+      (state.mode == AppMode.offline && !state.networkBack);
+
+  void _syncPolling(AppModeState state) {
+    final fast = _wantsFastPolling(state);
+    if (fast == _fastPolling) return;
+    _fastPolling = fast;
+    _setFastPolling?.call(fast);
+  }
+
+  @override
+  void onChange(Change<AppModeState> change) {
+    super.onChange(change);
+    _syncPolling(change.nextState);
+  }
 
   void _onConnectivity(ConnectivityEvent event) {
     switch (state.mode) {
@@ -65,13 +96,21 @@ class AppModeCubit extends Cubit<AppModeState> {
         emit(state.copyWith(prompt: ModePrompt.goOffline));
       case AppMode.offline:
         if (!event.reachable) {
-          if (state.prompt == ModePrompt.goOnline) {
-            emit(state.copyWith(prompt: ModePrompt.none));
-          }
+          emit(
+            state.copyWith(
+              networkBack: false,
+              prompt: state.prompt == ModePrompt.goOnline
+                  ? ModePrompt.none
+                  : null,
+            ),
+          );
           return;
         }
-        if (state.prompt != ModePrompt.none || _isPostponed) return;
-        emit(state.copyWith(prompt: ModePrompt.goOnline));
+        if (state.prompt != ModePrompt.none || _isPostponed) {
+          emit(state.copyWith(networkBack: true));
+          return;
+        }
+        emit(state.copyWith(networkBack: true, prompt: ModePrompt.goOnline));
       case AppMode.syncing:
         return;
     }
@@ -83,7 +122,13 @@ class AppModeCubit extends Cubit<AppModeState> {
   Future<void> acceptOffline() async {
     _declinedAt = null;
     await _store.setOfflineMode(true);
-    emit(state.copyWith(mode: AppMode.offline, prompt: ModePrompt.none));
+    emit(
+      state.copyWith(
+        mode: AppMode.offline,
+        prompt: ModePrompt.none,
+        networkBack: false,
+      ),
+    );
   }
 
   void declineOffline() {
@@ -94,8 +139,13 @@ class AppModeCubit extends Cubit<AppModeState> {
   /// "Onlaynni tekshirish". Ignores the postpone window on purpose.
   Future<bool> checkOnlineNow() async {
     final reachable = await _checkNow();
-    if (reachable && state.mode == AppMode.offline) {
-      emit(state.copyWith(prompt: ModePrompt.goOnline));
+    if (state.mode == AppMode.offline) {
+      emit(
+        state.copyWith(
+          networkBack: reachable,
+          prompt: reachable ? ModePrompt.goOnline : null,
+        ),
+      );
     }
     return reachable;
   }
@@ -117,7 +167,13 @@ class AppModeCubit extends Cubit<AppModeState> {
     if (report.transportFailed && !report.serverReachable) {
       // The connection itself failed: genuinely still offline.
       _postponedAt = _clock();
-      emit(state.copyWith(mode: AppMode.offline, lastReport: report));
+      emit(
+        state.copyWith(
+          mode: AppMode.offline,
+          lastReport: report,
+          networkBack: false,
+        ),
+      );
       return;
     }
     // Any HTTP answer (even a 5xx) proves the server is reachable. Locking
@@ -133,7 +189,13 @@ class AppModeCubit extends Cubit<AppModeState> {
       emit(state.copyWith(mode: AppMode.online));
       report = _merge(report, await _sync());
     }
-    emit(state.copyWith(mode: AppMode.online, lastReport: report));
+    emit(
+      state.copyWith(
+        mode: AppMode.online,
+        lastReport: report,
+        networkBack: false,
+      ),
+    );
   }
 
   bool _hasPendingSales() {

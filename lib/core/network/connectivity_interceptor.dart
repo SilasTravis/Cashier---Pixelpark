@@ -8,7 +8,7 @@ import 'package:dio/dio.dart';
 class ConnectivityInterceptor extends Interceptor {
   ConnectivityInterceptor(this._onConnectionFailure);
 
-  final void Function() _onConnectionFailure;
+  final void Function(DioException error) _onConnectionFailure;
 
   /// `Options(extra: {backgroundKey: true})` marks a request nobody asked
   /// for (a periodic refresh). Its connection failures are not reported.
@@ -26,7 +26,7 @@ class ConnectivityInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final background = err.requestOptions.extra[backgroundKey] == true;
-    if (!background && isConnectionError(err)) _onConnectionFailure();
+    if (!background && isConnectionError(err)) _onConnectionFailure(err);
     handler.next(err);
   }
 }

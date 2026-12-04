@@ -7,6 +7,8 @@ import 'package:window_manager/window_manager.dart';
 import 'app.dart';
 import 'constants/app_constants.dart';
 import 'core/connectivity/connectivity_monitor.dart';
+import 'core/connectivity/outage_tracker.dart';
+import 'core/offline/app_mode_cubit.dart';
 import 'core/lan_bridge/lan_bridge_control_client.dart';
 import 'core/lan_bridge/terminal_token_issuer.dart';
 import 'core/terminal/terminal_heartbeat_service.dart';
@@ -23,6 +25,10 @@ void main() async {
   // Before the first frame, so the window opens in the till's last mode.
   AppThemeMode.notifier.value = di.sl<LocalSource>().getDarkMode();
   di.sl<UpdateService>().startBackgroundChecks();
+  // Before the monitor's first event, so no outage is missed.
+  di.sl<OutageTracker>().start(
+    offlineNow: di.sl<AppModeCubit>().state.isOffline,
+  );
   di.sl<ConnectivityMonitor>().start();
   di.sl<TerminalHeartbeatService>().start();
   di.sl<TerminalTokenIssuer>().start();

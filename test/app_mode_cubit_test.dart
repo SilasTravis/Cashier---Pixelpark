@@ -313,4 +313,79 @@ void main() {
     expect(cubit.state.failedCount, 1);
     expect(cubit.state.queuedCount, 2);
   });
+
+  group('waiting for the connection', () {
+    late List<bool> polling;
+
+    AppModeCubit buildPolled() => AppModeCubit(
+      connectivity: events.stream,
+      checkNow: () async => probeAnswer,
+      store: store,
+      sync: ({Set<String>? onlyIds, bool includeFailed = false}) async =>
+          nextReport,
+      currentCashierId: () => 'cashier-1',
+      clock: () => now,
+      setFastPolling: polling.add,
+    );
+
+    setUp(() => polling = []);
+
+    test(
+      'polls fast while the reconnecting prompt is up, then slows',
+      () async {
+        final cubit = buildPolled();
+        addTearDown(cubit.close);
+        expect(polling, [false]);
+
+        await send(_downOnRequest);
+        expect(cubit.state.prompt, ModePrompt.goOffline);
+        expect(polling, [false, true]);
+
+        // A blip: the connection is back, the prompt clears by itself.
+        await send(_up);
+        expect(cubit.state.prompt, ModePrompt.none);
+        expect(cubit.state.mode, AppMode.online);
+        expect(polling, [false, true, false]);
+      },
+    );
+
+    test('offline: polls fast until the network is back, then lights the '
+        'banner', () async {
+      final cubit = buildPolled();
+      addTearDown(cubit.close);
+
+      await send(_down);
+      await cubit.acceptOffline();
+      expect(cubit.state.networkBack, isFalse);
+      expect(polling.last, isTrue);
+
+      await send(_up);
+      expect(cubit.state.networkBack, isTrue);
+      expect(cubit.state.prompt, ModePrompt.goOnline);
+      expect(polling.last, isFalse);
+
+      // Postponed: the banner stays lit; a new drop turns it off again.
+      cubit.postponeOnline();
+      await send(_up);
+      expect(cubit.state.networkBack, isTrue);
+      expect(cubit.state.prompt, ModePrompt.none);
+      await send(_down);
+      expect(cubit.state.networkBack, isFalse);
+      expect(polling.last, isTrue);
+    });
+
+    test('going online clears networkBack', () async {
+      await store.setOfflineMode(true);
+      final cubit = buildPolled();
+      addTearDown(cubit.close);
+      expect(polling, [true]);
+
+      await send(_up);
+      expect(cubit.state.networkBack, isTrue);
+      await cubit.acceptOnline();
+      expect(cubit.state.mode, AppMode.online);
+      expect(cubit.state.networkBack, isFalse);
+      expect(polling.last, isFalse);
+    });
+  });
 }
