@@ -96,7 +96,10 @@ void main() {
       expect(allocation.packageByChild['b'], second);
       expect(allocation.packageByChild['c'], second);
       expect(
-        [for (final u in allocation.usages) (u.package.id, u.used, u.leftAfter)],
+        [
+          for (final u in allocation.usages)
+            (u.package.id, u.used, u.leftAfter),
+        ],
         [('p1', 1, 0), ('p2', 2, 1)],
       );
     });
@@ -104,7 +107,10 @@ void main() {
     test('a package that gives nothing is not listed in usages', () {
       final allocation = allocatePartnerPackages(
         selectedChildIds: ['a'],
-        packages: [_pkg(id: 'p1'), _pkg(id: 'p2')],
+        packages: [
+          _pkg(id: 'p1'),
+          _pkg(id: 'p2'),
+        ],
         usePackages: true,
         now: _now,
       );
@@ -203,7 +209,12 @@ void main() {
       final list = CustomerPartnerPackage.listFromJson([
         {'name': 'no id'},
         'junk',
-        {'id': 'p', 'offerName': 'Offer', 'entriesTotal': '3', 'entriesUsed': 1},
+        {
+          'id': 'p',
+          'offerName': 'Offer',
+          'entriesTotal': '3',
+          'entriesUsed': 1,
+        },
       ]);
       final pkg = list.single;
       expect(pkg.displayName, 'Offer');

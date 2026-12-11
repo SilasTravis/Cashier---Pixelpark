@@ -59,7 +59,7 @@ String subscriptionTicketPlanName(PassSubscription subscription) =>
     'OBUNA ${subscription.entriesLeft}/${subscription.entriesTotal} qoldi';
 
 /// The plan line of a partner-package pass's paper ticket, where the
-/// subscription line is printed: "<NAME> 2/3 qoldi" — the package's own
+/// subscription line is printed: "`<NAME>` 2/3 qoldi" — the package's own
 /// name, upper-cased (the ticket printer transliterates it to ASCII).
 String partnerPackageTicketPlanName(PassPartnerPackage package) {
   final name = package.name.trim().replaceAll(RegExp(r'\s+'), ' ');

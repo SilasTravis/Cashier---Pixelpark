@@ -1306,9 +1306,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
     final customer = state.selectedCustomer;
     if (customer == null) return;
     try {
-      final result = await _repository.listCustomerPartnerPackages(
-        customer.id,
-      );
+      final result = await _repository.listCustomerPartnerPackages(customer.id);
       // Best-effort like subscriptions: on failure (or a backend without
       // the route) the page keeps what it had — empty on a fresh customer —
       // and sells normally.

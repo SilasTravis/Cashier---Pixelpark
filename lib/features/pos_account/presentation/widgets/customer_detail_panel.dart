@@ -29,6 +29,7 @@ import '../../domain/kids_plan.dart';
 import '../../domain/playing_child.dart';
 import '../../domain/pos_entry.dart';
 import '../../domain/promo_code_check.dart';
+import '../../domain/partner_package.dart';
 import '../../domain/subscription.dart';
 import '../../domain/top_up_bonus.dart';
 import 'account_ui.dart';
@@ -47,6 +48,7 @@ import 'plan_entry_printing.dart';
 import 'today_passes_card.dart';
 import 'transactions_accordion.dart';
 import 'promo_code_error.dart';
+import 'partner_package_widgets.dart';
 import 'subscription_printing.dart';
 import 'subscription_sell_dialog.dart';
 import 'subscription_widgets.dart';
@@ -110,6 +112,10 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
   /// "Obunasiz sotish": this stop sells normally even to children with a
   /// usable subscription.
   bool _skipSubscriptions = false;
+
+  /// "Paketsiz sotish": this stop sells normally even when the family has
+  /// partner-package entries left.
+  bool _skipPartnerPackages = false;
 
   /// Paid HAMROH companion stickers to buy with this checkout.
   int _companions = 0;
@@ -291,6 +297,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
     _promoChildId = null;
     _companions = 0;
     _skipSubscriptions = false;
+    _skipPartnerPackages = false;
     _addingChild = false;
     _childNameController.clear();
     _printParentQr = _savedPrintParentQr();
@@ -525,7 +532,37 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
               for (final id in _selectedChildIds)
                 if (subscriptionByChild[id]?.usable ?? false) id,
           };
-          final paidIds = _selectedChildIds.difference(subscriptionIds);
+          // Partner package: one family counter for every child. Among the
+          // selected children without a usable subscription, the first N in
+          // selection order (N = entries left) enter at 0 (sent in
+          // `partnerPackageChildIds`); the rest are priced normally. A child
+          // already holding a live pass today keeps it (re-print / switch)
+          // instead of burning a family entry. Online-only, like
+          // subscriptions; no packages loaded = exactly the old page.
+          final liveTodayIds = {
+            for (final pass in state.activePasses)
+              if (!pass.hourEnded) pass.childId,
+          };
+          PartnerPackageAllocation allocatePackages({required bool use}) =>
+              allocatePartnerPackages(
+                selectedChildIds: _selectedChildIds,
+                subscriptionChildIds: subscriptionIds,
+                excludedChildIds: liveTodayIds,
+                packages: state.partnerPackages,
+                usePackages: use && !offline,
+              );
+          final packageAllocation = allocatePackages(
+            use: !_skipPartnerPackages,
+          );
+          // What the package would give with the switch on — keeps the hint
+          // (and its toggle) on screen while "Paketsiz sotish" is on.
+          final packageOffer = _skipPartnerPackages
+              ? allocatePackages(use: true)
+              : packageAllocation;
+          final packageIds = packageAllocation.childIds.toSet();
+          final paidIds = _selectedChildIds
+              .difference(subscriptionIds)
+              .difference(packageIds);
           final hasUsableSelected = _selectedChildIds.any(
             (id) => subscriptionByChild[id]?.usable ?? false,
           );
@@ -926,10 +963,12 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
           );
           // A sale with no child is HAMROH / "Qo'shimcha" products alone.
           final hasPaidEntry = _selectedPlan != null && paidIds.isNotEmpty;
-          // Subscription children need no tariff; paid ones still do.
+          // Subscription / package children need no tariff; paid ones
+          // still do.
+          final freeEntryCount = subscriptionIds.length + packageIds.length;
           final hasEntry =
               hasPaidEntry ||
-              (subscriptionIds.isNotEmpty &&
+              (freeEntryCount > 0 &&
                   (paidIds.isEmpty || _selectedPlan != null));
           // "Davom etish": nothing is collected on this press — see
           // [switchPendingIds].
@@ -971,6 +1010,10 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
             customer: customer,
             subscriptionByChild: subscriptionByChild,
             skipSubscriptions: _skipSubscriptions || offline,
+            partnerPackageByChild: {
+              for (final entry in packageAllocation.packageByChild.entries)
+                entry.key: entry.value.displayName,
+            },
             activePasses: state.activePasses,
             insideMinutes: {
               for (final row in state.playing) row.childId: row.minutes,
@@ -1034,25 +1077,54 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
             },
           );
 
+          final subscriptionHint = hasUsableSelected && !offline
+              ? SubscriptionTariffHint(
+                  subscriptionNames: [
+                    for (final child in customer.children)
+                      if (_selectedChildIds.contains(child.id) &&
+                          (subscriptionByChild[child.id]?.usable ?? false))
+                        child.firstName,
+                  ],
+                  paidNames: [
+                    for (final child in customer.children)
+                      if (paidIds.contains(child.id)) child.firstName,
+                  ],
+                  skipped: _skipSubscriptions,
+                  onToggleSkipped: () =>
+                      setState(() => _skipSubscriptions = !_skipSubscriptions),
+                )
+              : null;
+          final packageHint = packageOffer.isEmpty
+              ? null
+              : PartnerPackageTariffHint(
+                  packageNames: [
+                    for (final usage in packageOffer.usages)
+                      usage.package.displayName,
+                  ],
+                  freeNames: [
+                    for (final id in packageOffer.childIds)
+                      if (customer.children
+                              .where((child) => child.id == id)
+                              .firstOrNull
+                          case final child?)
+                        child.firstName,
+                  ],
+                  paidNames: [
+                    for (final child in customer.children)
+                      if (paidIds.contains(child.id)) child.firstName,
+                  ],
+                  skipped: _skipPartnerPackages,
+                  onToggleSkipped: () => setState(
+                    () => _skipPartnerPackages = !_skipPartnerPackages,
+                  ),
+                );
           final tariffCard = _TariffCard(
-            hint: hasUsableSelected && !offline
-                ? SubscriptionTariffHint(
-                    subscriptionNames: [
-                      for (final child in customer.children)
-                        if (_selectedChildIds.contains(child.id) &&
-                            (subscriptionByChild[child.id]?.usable ?? false))
-                          child.firstName,
-                    ],
-                    paidNames: [
-                      for (final child in customer.children)
-                        if (paidIds.contains(child.id)) child.firstName,
-                    ],
-                    skipped: _skipSubscriptions,
-                    onToggleSkipped: () => setState(
-                      () => _skipSubscriptions = !_skipSubscriptions,
-                    ),
-                  )
-                : null,
+            hint: subscriptionHint == null || packageHint == null
+                ? subscriptionHint ?? packageHint
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [subscriptionHint, packageHint],
+                  ),
             plans: state.plans,
             isLoadingPlans: state.isLoadingPlans,
             selectedPlan: _selectedPlan,
@@ -1202,21 +1274,46 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
             }),
             selectedChildCount: paidIds.length,
             enterChildCount: _selectedChildIds.length,
-            subscriptionBlock: subscriptionIds.isEmpty
+            subscriptionBlock: subscriptionIds.isEmpty && packageIds.isEmpty
                 ? null
-                : SubscriptionCheckoutBlock(
-                    lines: [
-                      for (final child in customer.children)
-                        if (subscriptionIds.contains(child.id))
-                          (
-                            childName: child.fullName,
-                            planLabel:
-                                subscriptionByChild[child.id]!
-                                    .kidsPlanHere
-                                    ?.name ??
-                                subscriptionByChild[child.id]!.name,
-                            subscription: subscriptionByChild[child.id]!,
-                          ),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (subscriptionIds.isNotEmpty)
+                        SubscriptionCheckoutBlock(
+                          lines: [
+                            for (final child in customer.children)
+                              if (subscriptionIds.contains(child.id))
+                                (
+                                  childName: child.fullName,
+                                  planLabel:
+                                      subscriptionByChild[child.id]!
+                                          .kidsPlanHere
+                                          ?.name ??
+                                      subscriptionByChild[child.id]!.name,
+                                  subscription: subscriptionByChild[child.id]!,
+                                ),
+                          ],
+                        ),
+                      if (subscriptionIds.isNotEmpty && packageIds.isNotEmpty)
+                        const SizedBox(height: 10),
+                      if (packageIds.isNotEmpty)
+                        PartnerPackageCheckoutBlock(
+                          lines: [
+                            for (final id in packageAllocation.childIds)
+                              if (customer.children
+                                      .where((child) => child.id == id)
+                                      .firstOrNull
+                                  case final child?)
+                                (
+                                  childName: child.fullName,
+                                  packageName: packageAllocation
+                                      .packageByChild[id]!
+                                      .displayName,
+                                ),
+                          ],
+                          usages: packageAllocation.usages,
+                        ),
                     ],
                   ),
             alreadyNotes: [
@@ -1258,13 +1355,20 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
               // older one that still tops up first then has 0 to park).
               final collect = !switchPending && requiredPayment > 0;
               final request = PosAccountCheckoutRequested(
-                // All children on subscriptions → no tariff at all.
+                // All children on subscriptions / the package → no tariff.
                 planKey: hasPaidEntry ? _selectedPlan!.key : null,
                 childIds: hasEntry
-                    ? [if (hasPaidEntry) ...orderedChildIds, ...subscriptionIds]
+                    ? [
+                        if (hasPaidEntry) ...orderedChildIds,
+                        ...subscriptionIds,
+                        ...packageAllocation.childIds,
+                      ]
                     : const [],
                 subscriptionChildIds: hasEntry
                     ? subscriptionIds.toList()
+                    : const [],
+                partnerPackageChildIds: hasEntry
+                    ? packageAllocation.childIds
                     : const [],
                 withParentQr: hasEntry && _printParentQr && _printEntryQr,
                 entryDiscounts: checkDiscount != null
@@ -1982,6 +2086,7 @@ class _ChildrenCard extends StatelessWidget {
     required this.customer,
     this.subscriptionByChild = const {},
     this.skipSubscriptions = false,
+    this.partnerPackageByChild = const {},
     required this.activePasses,
     required this.selectedChildIds,
     required this.onGroupTap,
@@ -2009,6 +2114,10 @@ class _ChildrenCard extends StatelessWidget {
 
   /// "Obunasiz sotish" (or offline) — badges shown greyed.
   final bool skipSubscriptions;
+
+  /// childId → the name of the partner package its entry comes from in
+  /// this sale (only the children the allocation picked).
+  final Map<String, String> partnerPackageByChild;
 
   /// childId → minutes played so far, for children inside right now.
   final Map<String, int> insideMinutes;
@@ -2128,6 +2237,7 @@ class _ChildrenCard extends StatelessWidget {
                     insideMinutes: insideMinutes[child.id],
                     subscription: subscriptionByChild[child.id],
                     subscriptionSkipped: skipSubscriptions,
+                    partnerPackageName: partnerPackageByChild[child.id],
                   ),
                 if (!addingChild)
                   _AddChildTile(label: l10n.quickAdd, onTap: onStartAddChild),
@@ -2510,9 +2620,14 @@ class _ChildRow extends StatelessWidget {
     this.insideMinutes,
     this.subscription,
     this.subscriptionSkipped = false,
+    this.partnerPackageName,
   });
 
   final Child child;
+
+  /// Set when this child enters on the family's partner package in this
+  /// sale — "`<name>` · bepul".
+  final String? partnerPackageName;
 
   /// The child's live subscription — a violet badge (greyed when it can't
   /// be used here today, or when the cashier sells without it).
@@ -2677,6 +2792,13 @@ class _ChildRow extends StatelessWidget {
                       SubscriptionChildBadge(
                         subscription: sub,
                         skipped: subscriptionSkipped,
+                      ),
+                    ],
+                    if (partnerPackageName case final packageName?) ...[
+                      const SizedBox(height: 7),
+                      PartnerPackageChildBadge(
+                        childId: child.id,
+                        packageName: packageName,
                       ),
                     ],
                   ],

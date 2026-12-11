@@ -27,7 +27,8 @@ class _RoutedAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final route =
-        routes[options.path] ?? (payload: {'message': 'Not Found'}, status: 404);
+        routes[options.path] ??
+        (payload: {'message': 'Not Found'}, status: 404);
     return ResponseBody.fromString(
       jsonEncode(route.payload),
       route.status,
@@ -85,48 +86,51 @@ void main() {
       expect(list.single.entriesLeft, 3);
     });
 
-    test('checkout sends partnerPackageChildIds and parses the answer', () async {
-      final adapter = _RoutedAdapter({
-        _checkoutPath: (
-          payload: {
-            'entries': [
-              {
-                'childId': 'child-1',
-                'token': 'T1',
-                'priceUzs': 0,
-                'subscription': null,
-                'partnerPackage': {
-                  'packageId': 'pkg-1',
-                  'name': 'Registon',
-                  'entriesLeft': 2,
-                  'entriesTotal': 3,
+    test(
+      'checkout sends partnerPackageChildIds and parses the answer',
+      () async {
+        final adapter = _RoutedAdapter({
+          _checkoutPath: (
+            payload: {
+              'entries': [
+                {
+                  'childId': 'child-1',
+                  'token': 'T1',
+                  'priceUzs': 0,
+                  'subscription': null,
+                  'partnerPackage': {
+                    'packageId': 'pkg-1',
+                    'name': 'Registon',
+                    'entriesLeft': 2,
+                    'entriesTotal': 3,
+                  },
                 },
-              },
-            ],
-            'failures': [],
-          },
-          status: 200,
-        ),
-      });
-      final result = await _source(adapter).planEntryCheckout(
-        customerId: 7,
-        planKey: null,
-        childIds: const ['child-1'],
-        products: const [],
-        cashUzs: 0,
-        cardUzs: 0,
-        partnerPackageChildIds: const ['child-1'],
-      );
-      final body = adapter.requests.single.data as Map<String, dynamic>;
-      expect(body.containsKey('planKey'), isFalse);
-      expect(body['childIds'], ['child-1']);
-      expect(body['partnerPackageChildIds'], ['child-1']);
-      expect(body.containsKey('subscriptionChildIds'), isFalse);
-      final pkg = result.entries.single.partnerPackage!;
-      expect(pkg.packageId, 'pkg-1');
-      expect(pkg.entriesLeft, 2);
-      expect(pkg.entriesTotal, 3);
-    });
+              ],
+              'failures': [],
+            },
+            status: 200,
+          ),
+        });
+        final result = await _source(adapter).planEntryCheckout(
+          customerId: 7,
+          planKey: null,
+          childIds: const ['child-1'],
+          products: const [],
+          cashUzs: 0,
+          cardUzs: 0,
+          partnerPackageChildIds: const ['child-1'],
+        );
+        final body = adapter.requests.single.data as Map<String, dynamic>;
+        expect(body.containsKey('planKey'), isFalse);
+        expect(body['childIds'], ['child-1']);
+        expect(body['partnerPackageChildIds'], ['child-1']);
+        expect(body.containsKey('subscriptionChildIds'), isFalse);
+        final pkg = result.entries.single.partnerPackage!;
+        expect(pkg.packageId, 'pkg-1');
+        expect(pkg.entriesLeft, 2);
+        expect(pkg.entriesTotal, 3);
+      },
+    );
 
     test('checkout without package children never sends the field', () async {
       final adapter = _RoutedAdapter({
@@ -144,33 +148,36 @@ void main() {
       expect(body.containsKey('partnerPackageChildIds'), isFalse);
     });
 
-    test('a per-child PARTNER_PACKAGE_NOT_USABLE gets an Uzbek message', () async {
-      final adapter = _RoutedAdapter({
-        _checkoutPath: (
-          payload: {
-            'entries': [],
-            'failures': [
-              {
-                'childId': 'child-1',
-                'code': 'PARTNER_PACKAGE_NOT_USABLE',
-                'message': 'This package cannot be used (no_entries_left)',
-              },
-            ],
-          },
-          status: 200,
-        ),
-      });
-      final result = await _source(adapter).planEntryCheckout(
-        customerId: 7,
-        planKey: null,
-        childIds: const ['child-1'],
-        products: const [],
-        cashUzs: 0,
-        cardUzs: 0,
-        partnerPackageChildIds: const ['child-1'],
-      );
-      expect(result.failures.single.message, contains('Paket'));
-    });
+    test(
+      'a per-child PARTNER_PACKAGE_NOT_USABLE gets an Uzbek message',
+      () async {
+        final adapter = _RoutedAdapter({
+          _checkoutPath: (
+            payload: {
+              'entries': [],
+              'failures': [
+                {
+                  'childId': 'child-1',
+                  'code': 'PARTNER_PACKAGE_NOT_USABLE',
+                  'message': 'This package cannot be used (no_entries_left)',
+                },
+              ],
+            },
+            status: 200,
+          ),
+        });
+        final result = await _source(adapter).planEntryCheckout(
+          customerId: 7,
+          planKey: null,
+          childIds: const ['child-1'],
+          products: const [],
+          cashUzs: 0,
+          cardUzs: 0,
+          partnerPackageChildIds: const ['child-1'],
+        );
+        expect(result.failures.single.message, contains('Paket'));
+      },
+    );
   });
 
   group('bloc', () {

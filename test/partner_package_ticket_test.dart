@@ -48,7 +48,10 @@ void main() {
       entriesTotal: 5,
       entriesLeft: 2,
     );
-    expect(freeEntryTicketPlanName(_entry(subscription: sub)), 'OBUNA 2/5 qoldi');
+    expect(
+      freeEntryTicketPlanName(_entry(subscription: sub)),
+      'OBUNA 2/5 qoldi',
+    );
     expect(freeEntryTicketPlanName(_entry()), isNull);
   });
 }
