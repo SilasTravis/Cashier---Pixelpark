@@ -202,123 +202,134 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m80(count) =>
       "Onlayn rejimga o‘tib, ${count} ta savdoni sinxronlaymizmi?";
 
-  static String m81(value) => "Balans: ${value}";
+  static String m81(name) => "${name} · bepul";
 
-  static String m82(value) => "Karta: ${value}";
+  static String m82(name, count, left) =>
+      "${name}: ${count} ta kirish yechiladi, ${left} ta qoladi";
 
-  static String m83(value) => "Naqd: ${value}";
+  static String m83(names, package) =>
+      "${names} — ${package} bilan bepul. Tarif kerak emas.";
 
-  static String m84(value) => "Kamida ${value} — ortig‘i balansda qoladi";
+  static String m84(names, package, others) =>
+      "${names} — ${package} bilan bepul. Tarif faqat: ${others}.";
 
-  static String m85(name, plan) =>
+  static String m85(value) => "Balans: ${value}";
+
+  static String m86(value) => "Karta: ${value}";
+
+  static String m87(value) => "Naqd: ${value}";
+
+  static String m88(value) => "Kamida ${value} — ortig‘i balansda qoladi";
+
+  static String m89(name, plan) =>
       "«${name}» allaqachon faol «${plan}» tarifda — qayta to‘lov olinmaydi.";
 
-  static String m86(plan) =>
+  static String m90(plan) =>
       "«${plan}» tarif puli chop etilganda balansdan darhol yechiladi.";
 
-  static String m87(name, from, to) =>
+  static String m91(name, from, to) =>
       "«${name}»: ${from} → ${to} ga o\'tib bo\'lmaydi";
 
-  static String m88(plan) =>
+  static String m92(plan) =>
       "«${plan}» rejasiga almashtirilsinmi? Eski stiker bekor qilinadi va yangi QR chop etiladi.";
 
-  static String m89(plan, price) =>
+  static String m93(plan, price) =>
       "«${plan}» rejasiga o‘tkazilsinmi? Faqat qo‘shimcha to‘lov (${price}) hozir naqd yoki karta bilan olinadi — balansga ortiqcha pul tushmaydi. Eski stiker to‘xtatiladi va yangi QR «upgrade» bo‘lib chop etiladi.";
 
-  static String m90(plan, price) =>
+  static String m94(plan, price) =>
       "«${plan}» rejasiga o‘tkazilsinmi? Faqat qo‘shimcha to‘lov (${price}) balansdan yechiladi. Eski stiker to‘xtatiladi va yangi QR «upgrade» bo‘lib chop etiladi.";
 
-  static String m91(plan, price) =>
+  static String m95(plan, price) =>
       "«${plan}» rejasiga almashtirilsinmi? ${plan} narxi (${price}) balansdan darhol yechiladi. Eski stiker bekor qilinadi va yangi QR chop etiladi.";
 
-  static String m92(child, from, to, paid, due) =>
+  static String m96(child, from, to, paid, due) =>
       "${child}: ${from} → ${to}. ${paid} oldin to‘langan — qo‘shimcha to‘lov: ${due}";
 
-  static String m93(value) => "${value} / daq dan";
+  static String m97(value) => "${value} / daq dan";
 
-  static String m94(value) => "${value} / kun";
+  static String m98(value) => "${value} / kun";
 
-  static String m95(value) => "${value} / soat";
+  static String m99(value) => "${value} / soat";
 
-  static String m96(code) =>
+  static String m100(code) =>
       "Blogger promokodi ${code} qabul qilindi — mijozni tanlang";
 
-  static String m97(reason) =>
+  static String m101(reason) =>
       "Promokod qo‘llanmadi, kod qaytarildi: ${reason}";
 
-  static String m98(date) => "${date} gacha";
+  static String m102(date) => "${date} gacha";
 
-  static String m99(seconds) => "${seconds} soniyadan beri kutilmoqda";
+  static String m103(seconds) => "${seconds} soniyadan beri kutilmoqda";
 
-  static String m100(date, name) => "${date} · ${name}";
+  static String m104(date, name) => "${date} · ${name}";
 
-  static String m101(amount, method) =>
+  static String m105(amount, method) =>
       "${amount} ${method} orqali qaytariladi. Bu amal audit tarixida saqlanadi va o‘chirib bo‘lmaydi.";
 
-  static String m102(balance) => "Mijoz balansi: ${balance}";
+  static String m106(balance) => "Mijoz balansi: ${balance}";
 
-  static String m103(count) =>
+  static String m107(count) =>
       "Shuningdek ${count} ta chipta bekor qilinadi va endi kirishda ishlamaydi.";
 
-  static String m104(amount) => "${amount} muvaffaqiyatli qaytarildi";
+  static String m108(amount) => "${amount} muvaffaqiyatli qaytarildi";
 
-  static String m105(count) => "tanlangan: ${count}";
+  static String m109(count) => "tanlangan: ${count}";
 
-  static String m106(count) => "${count} ta";
+  static String m110(count) => "${count} ta";
 
-  static String m107(time) => "Smena ${time} da ochildi";
+  static String m111(time) => "Smena ${time} da ochildi";
 
-  static String m108(count) => "Bugun faollashadi → ${count} kun";
+  static String m112(count) => "Bugun faollashadi → ${count} kun";
 
-  static String m109(name, left, total) => "${name} · ${left}/${total} qoldi";
+  static String m113(name, left, total) => "${name} · ${left}/${total} qoldi";
 
-  static String m110(count) => "${count} kun";
+  static String m114(count) => "${count} kun";
 
-  static String m111(name, from, to) => "${name} ${from} → ${to} qoldi";
+  static String m115(name, from, to) => "${name} ${from} → ${to} qoldi";
 
-  static String m112(count) => "${count} kirish";
+  static String m116(count) => "${count} kirish";
 
-  static String m113(left, total) => "bor · ${left}/${total}";
+  static String m117(left, total) => "bor · ${left}/${total}";
 
-  static String m114(plan) => "bu yerda: ${plan}";
+  static String m118(plan) => "bu yerda: ${plan}";
 
-  static String m115(count) => "haftasiga ${count}";
+  static String m119(count) => "haftasiga ${count}";
 
-  static String m116(reason) =>
+  static String m120(reason) =>
       "Obuna sotildi, lekin bugungi kirish chiqmadi: ${reason}";
 
-  static String m117(price) => "1 kirish ${price}";
+  static String m121(price) => "1 kirish ${price}";
 
-  static String m118(amount) => "Sotish · ${amount} qabul qilish";
+  static String m122(amount) => "Sotish · ${amount} qabul qilish";
 
-  static String m119(names) =>
+  static String m123(names) =>
       "${names} — obuna bilan (0 so‘m). Tarif kerak emas.";
 
-  static String m120(names, others) =>
+  static String m124(names, others) =>
       "${names} — obuna bilan (0 so‘m). Tarif faqat: ${others}.";
 
-  static String m121(date) => "${date} gacha · bugun bepul";
+  static String m125(date) => "${date} gacha · bugun bepul";
 
-  static String m122(synced, failed) =>
+  static String m126(synced, failed) =>
       "${synced} ta savdo sinxronlandi, ${failed} ta xato.";
 
-  static String m123(reason) =>
+  static String m127(reason) =>
       "Sinxronlab bo‘lmadi: ${reason}. Offline rejim davom etadi.";
 
-  static String m124(bonus) =>
+  static String m128(bonus) =>
       "Karta bilan to‘ldirishda bonus yo‘q. Naqd bo‘lsa: +${bonus}";
 
-  static String m125(amount, bonus) =>
+  static String m129(amount, bonus) =>
       "Yana ${amount} naqd qo‘shilsa — bonus ${bonus}";
 
-  static String m126(code) => "Kod: ${code}";
+  static String m130(code) => "Kod: ${code}";
 
-  static String m127(version) => "Yangi versiya mavjud: ${version}";
+  static String m131(version) => "Yangi versiya mavjud: ${version}";
 
-  static String m128(paid, due) =>
+  static String m132(paid, due) =>
       "${paid} allaqachon to‘langan — qo‘shimcha to‘lov: ${due}.";
 
-  static String m129(name) =>
+  static String m133(name) =>
       "«${name}» allaqachon faol VIP tarifda — qayta to‘lov olinmaydi.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -1002,6 +1013,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "parkingReceiptUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Savdo yakunlandi. Avtoturargoh cheki chop etilgani tasdiqlanmadi.",
     ),
+    "partnerPackageChildFree": m81,
+    "partnerPackageDeductLine": m82,
+    "partnerPackageFreeTag": MessageLookupByLibrary.simpleMessage("bepul"),
+    "partnerPackageSellWithout": MessageLookupByLibrary.simpleMessage(
+      "Paketsiz sotish",
+    ),
+    "partnerPackageSkipped": MessageLookupByLibrary.simpleMessage(
+      "Paket ishlatilmaydi — oddiy sotuv",
+    ),
+    "partnerPackageTariffHintAll": m83,
+    "partnerPackageTariffHintSome": m84,
+    "partnerPackageUseAgain": MessageLookupByLibrary.simpleMessage(
+      "Paket bilan",
+    ),
     "pay": MessageLookupByLibrary.simpleMessage("To‘lash"),
     "payFromBalance": MessageLookupByLibrary.simpleMessage("Balansdan yechish"),
     "paymentAmount": MessageLookupByLibrary.simpleMessage("To‘lov summasi"),
@@ -1009,22 +1034,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "To‘lov va chop etish",
     ),
     "paymentBalance": MessageLookupByLibrary.simpleMessage("Balansdan savdo"),
-    "paymentBalanceValue": m81,
+    "paymentBalanceValue": m85,
     "paymentCard": MessageLookupByLibrary.simpleMessage("Karta"),
-    "paymentCardValue": m82,
+    "paymentCardValue": m86,
     "paymentCash": MessageLookupByLibrary.simpleMessage("Naqd"),
-    "paymentCashValue": m83,
+    "paymentCashValue": m87,
     "paymentExcess": MessageLookupByLibrary.simpleMessage("Ortiqcha kiritildi"),
     "paymentMatched": MessageLookupByLibrary.simpleMessage("Summa mos keldi"),
-    "paymentMinimumHint": m84,
+    "paymentMinimumHint": m88,
     "paymentMissing": MessageLookupByLibrary.simpleMessage("Yetmayapti"),
     "paymentSplit": MessageLookupByLibrary.simpleMessage("Aralash"),
     "phoneNotFound": MessageLookupByLibrary.simpleMessage("Bu raqam topilmadi"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Telefon raqami"),
-    "planAlreadyActive": m85,
-    "planChargedImmediately": m86,
+    "planAlreadyActive": m89,
+    "planChargedImmediately": m90,
     "planSwitch": MessageLookupByLibrary.simpleMessage("Reja almashtirish"),
-    "planSwitchBlocked": m87,
+    "planSwitchBlocked": m91,
     "planSwitchCollectNow": MessageLookupByLibrary.simpleMessage(
       "Hozir olinadi",
     ),
@@ -1035,17 +1060,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "planSwitchPayInDialog": MessageLookupByLibrary.simpleMessage(
       "Tanlangan bolada bugun boshqa tarif bor — to‘lov keyingi oynada, faqat qo‘shimcha to‘lov bilan hisoblanadi.",
     ),
-    "planSwitchQuestion": m88,
-    "planSwitchUpgradeCollectQuestion": m89,
-    "planSwitchUpgradeQuestion": m90,
-    "planSwitchVipQuestion": m91,
+    "planSwitchQuestion": m92,
+    "planSwitchUpgradeCollectQuestion": m93,
+    "planSwitchUpgradeQuestion": m94,
+    "planSwitchVipQuestion": m95,
     "planUpgradeAndPrint": MessageLookupByLibrary.simpleMessage(
       "Tarifni yangilash",
     ),
-    "planUpgradeLine": m92,
-    "priceFromPerMinute": m93,
-    "pricePerDay": m94,
-    "pricePerHour": m95,
+    "planUpgradeLine": m96,
+    "priceFromPerMinute": m97,
+    "pricePerDay": m98,
+    "pricePerHour": m99,
     "printParentQr": MessageLookupByLibrary.simpleMessage(
       "Ota-ona QR ham chop etish",
     ),
@@ -1071,7 +1096,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Bu mijoz ushbu promokoddan allaqachon foydalangan",
     ),
     "promoCodeBlogger": MessageLookupByLibrary.simpleMessage("Blogger"),
-    "promoCodeBloggerPending": m96,
+    "promoCodeBloggerPending": m100,
     "promoCodeCheck": MessageLookupByLibrary.simpleMessage("Tekshirish"),
     "promoCodeChildHasPass": MessageLookupByLibrary.simpleMessage(
       "Bu bolada bugun faol propusk bor — promokod faqat yangi kirishga yoki VIP’ga o‘tishga qo‘llanadi",
@@ -1098,12 +1123,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoCodeOwnerNotFound": MessageLookupByLibrary.simpleMessage(
       "Promokod egasi topilmadi",
     ),
-    "promoCodeReleased": m97,
+    "promoCodeReleased": m101,
     "promoCodeRemove": MessageLookupByLibrary.simpleMessage(
       "Promokodni olib tashlash",
     ),
     "promoCodeRetry": MessageLookupByLibrary.simpleMessage("Qayta urinish"),
-    "promoCodeValidUntil": m98,
+    "promoCodeValidUntil": m102,
     "promoCodeWrongCustomer": MessageLookupByLibrary.simpleMessage(
       "Bu promokod boshqa mijozga tegishli",
     ),
@@ -1124,7 +1149,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reconnectingBody": MessageLookupByLibrary.simpleMessage(
       "Server bilan aloqa uzildi. Kassa internet qaytishini kutyapti — qaytishi bilan oyna o‘zi yopiladi va ish davom etadi. Hech narsa qilish shart emas.",
     ),
-    "reconnectingElapsed": m99,
+    "reconnectingElapsed": m103,
     "reconnectingGoOffline": MessageLookupByLibrary.simpleMessage(
       "Offline rejimga o‘tish",
     ),
@@ -1141,7 +1166,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundAmount": MessageLookupByLibrary.simpleMessage(
       "Qaytariladigan summa",
     ),
-    "refundAuditBy": m100,
+    "refundAuditBy": m104,
     "refundBalanceLimitNote": MessageLookupByLibrary.simpleMessage(
       "To‘ldirishni qaytarish puli balansdan yechiladi, shuning uchun balansda qolgan summadan ortiq qaytarib bo‘lmaydi.",
     ),
@@ -1149,15 +1174,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundCardWarning": MessageLookupByLibrary.simpleMessage(
       "Karta orqali qaytarish terminalda ham alohida bajarilishi kerak. Ilovadagi amal terminal tranzaksiyasini avtomatik bekor qilmaydi.",
     ),
-    "refundConfirmMessage": m101,
+    "refundConfirmMessage": m105,
     "refundConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Qaytarishni tasdiqlang",
     ),
-    "refundCustomerBalance": m102,
+    "refundCustomerBalance": m106,
     "refundFullBadge": MessageLookupByLibrary.simpleMessage(
       "To‘liq qaytarilgan",
     ),
-    "refundFundedConfirm": m103,
+    "refundFundedConfirm": m107,
     "refundFundedHint": MessageLookupByLibrary.simpleMessage(
       "Mijoz qaytarayotgan chiptalarni belgilang: ularning puli avval balansga qaytadi, keyin naqd yoki kartaga beriladi. Belgilangan chiptalar darhol bekor qilinadi.",
     ),
@@ -1195,7 +1220,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundSelectedPassesTotal": MessageLookupByLibrary.simpleMessage(
       "Tanlangan chiptalar summasi",
     ),
-    "refundSuccess": m104,
+    "refundSuccess": m108,
     "refundTitle": MessageLookupByLibrary.simpleMessage("To‘lovdan qaytarish"),
     "refundedTotal": MessageLookupByLibrary.simpleMessage("Qaytarilgan"),
     "reprint": MessageLookupByLibrary.simpleMessage("Qayta chop etish"),
@@ -1210,7 +1235,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchHistory": MessageLookupByLibrary.simpleMessage("Qidiruv tarixi"),
     "searchResult": MessageLookupByLibrary.simpleMessage("Qidiruv natijasi"),
     "selectForQr": MessageLookupByLibrary.simpleMessage("QR uchun tanlang"),
-    "selectedCount": m105,
+    "selectedCount": m109,
     "servicesBirthdaySubtitle": MessageLookupByLibrary.simpleMessage(
       "Paket, zaklad, balansdan to‘lov",
     ),
@@ -1223,12 +1248,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "shiftClose": MessageLookupByLibrary.simpleMessage("Smenani yopish"),
     "shiftClosed": MessageLookupByLibrary.simpleMessage("Smena yopildi"),
-    "shiftCountUnit": m106,
+    "shiftCountUnit": m110,
     "shiftEnteredChildren": MessageLookupByLibrary.simpleMessage(
       "Ichkariga kirgan",
     ),
     "shiftOpen": MessageLookupByLibrary.simpleMessage("Smenani ochish"),
-    "shiftOpenedAt": m107,
+    "shiftOpenedAt": m111,
     "shiftOpeningCash": MessageLookupByLibrary.simpleMessage(
       "Boshlang‘ich naqd (so‘m)",
     ),
@@ -1262,7 +1287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionActivatesToday": MessageLookupByLibrary.simpleMessage(
       "Bugun faollashadi",
     ),
-    "subscriptionActivatesTodayDays": m108,
+    "subscriptionActivatesTodayDays": m112,
     "subscriptionAlreadyActive": MessageLookupByLibrary.simpleMessage(
       "Bu bolada faol obuna bor — yangisini sotib bo‘lmaydi",
     ),
@@ -1278,31 +1303,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionBlockedWeekly": MessageLookupByLibrary.simpleMessage(
       "haftalik limit tugagan",
     ),
-    "subscriptionChip": m109,
-    "subscriptionDays": m110,
-    "subscriptionDeductLine": m111,
+    "subscriptionChip": m113,
+    "subscriptionDays": m114,
+    "subscriptionDeductLine": m115,
     "subscriptionDeducts": MessageLookupByLibrary.simpleMessage(
       "Obunadan yechiladi:",
     ),
-    "subscriptionEntries": m112,
-    "subscriptionHas": m113,
-    "subscriptionHere": m114,
+    "subscriptionEntries": m116,
+    "subscriptionHas": m117,
+    "subscriptionHere": m118,
     "subscriptionInsufficient": MessageLookupByLibrary.simpleMessage(
       "Balans va olingan to‘lov obuna narxiga yetmaydi",
     ),
     "subscriptionLimitNone": MessageLookupByLibrary.simpleMessage("cheklovsiz"),
     "subscriptionLimitPerDay": MessageLookupByLibrary.simpleMessage("kuniga 1"),
-    "subscriptionLimitPerWeek": m115,
+    "subscriptionLimitPerWeek": m119,
     "subscriptionNoPlans": MessageLookupByLibrary.simpleMessage(
       "Bu filialda sotiladigan obuna yo‘q",
     ),
     "subscriptionOffline": MessageLookupByLibrary.simpleMessage(
       "Obuna faqat internet bilan sotiladi",
     ),
-    "subscriptionPassFailed": m116,
-    "subscriptionPerEntry": m117,
+    "subscriptionPassFailed": m120,
+    "subscriptionPerEntry": m121,
     "subscriptionSell": MessageLookupByLibrary.simpleMessage("Obuna sotish"),
-    "subscriptionSellSubmit": m118,
+    "subscriptionSellSubmit": m122,
     "subscriptionSellSubtitle": MessageLookupByLibrary.simpleMessage(
       "Bitta bolaga · o‘tkazilmaydi · kirishlar kuyadi · pul qaytarilmaydi",
     ),
@@ -1320,10 +1345,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "muddat bugun boshlanadi",
     ),
     "subscriptionTag": MessageLookupByLibrary.simpleMessage("obuna"),
-    "subscriptionTariffHintAll": m119,
-    "subscriptionTariffHintSome": m120,
+    "subscriptionTariffHintAll": m123,
+    "subscriptionTariffHintSome": m124,
     "subscriptionType": MessageLookupByLibrary.simpleMessage("Obuna turi"),
-    "subscriptionUntilFree": m121,
+    "subscriptionUntilFree": m125,
     "subscriptionUseAgain": MessageLookupByLibrary.simpleMessage("Obuna bilan"),
     "subscriptionUseToday": MessageLookupByLibrary.simpleMessage(
       "Bugun kirsin",
@@ -1337,11 +1362,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "switchAndPrint": MessageLookupByLibrary.simpleMessage(
       "Almashtirish va chop etish",
     ),
-    "syncResultBody": m122,
+    "syncResultBody": m126,
     "syncResultTitle": MessageLookupByLibrary.simpleMessage(
       "Sinxronlash natijasi",
     ),
-    "syncTransportFailed": m123,
+    "syncTransportFailed": m127,
     "syncViewFailures": MessageLookupByLibrary.simpleMessage("Ko‘rish"),
     "tabAccount": MessageLookupByLibrary.simpleMessage("Hisob va QR"),
     "tabEvents": MessageLookupByLibrary.simpleMessage("Tadbirlar"),
@@ -1362,11 +1387,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("To‘ldirish"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Balansni to‘ldirish"),
-    "topupBonusCardNone": m124,
+    "topupBonusCardNone": m128,
     "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
       "Bonus faqat naqd qismiga beriladi",
     ),
-    "topupBonusNext": m125,
+    "topupBonusNext": m129,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("To‘ldirish"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage(
       "To‘ldirish summasi",
@@ -1437,8 +1462,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Qayta yuborish uchun avval onlayn rejimga o‘ting",
     ),
-    "unsyncedSupportCode": m126,
-    "updateAvailable": m127,
+    "unsyncedSupportCode": m130,
+    "updateAvailable": m131,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Bekor qilish"),
     "updateCheck": MessageLookupByLibrary.simpleMessage(
       "Yangilanishni tekshirish",
@@ -1484,9 +1509,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Avtomatik yangilash faqat Windows’da ishlaydi",
     ),
-    "upgradeCredit": m128,
+    "upgradeCredit": m132,
     "version": MessageLookupByLibrary.simpleMessage("Versiya"),
-    "vipAlreadyActive": m129,
+    "vipAlreadyActive": m133,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "VIP tarif puli chop etilganda balansdan darhol yechiladi.",
     ),

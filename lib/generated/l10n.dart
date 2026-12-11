@@ -4304,6 +4304,90 @@ class AppLocalization {
     );
   }
 
+  /// `{name} · free`
+  String partnerPackageChildFree(String name) {
+    return Intl.message(
+      '$name · free',
+      name: 'partnerPackageChildFree',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `free`
+  String get partnerPackageFreeTag {
+    return Intl.message(
+      'free',
+      name: 'partnerPackageFreeTag',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name}: {count} entries deducted, {left} left`
+  String partnerPackageDeductLine(String name, int count, int left) {
+    return Intl.message(
+      '$name: $count entries deducted, $left left',
+      name: 'partnerPackageDeductLine',
+      desc: '',
+      args: [name, count, left],
+    );
+  }
+
+  /// `{names} — free with {package}. No tariff needed.`
+  String partnerPackageTariffHintAll(String names, String package) {
+    return Intl.message(
+      '$names — free with $package. No tariff needed.',
+      name: 'partnerPackageTariffHintAll',
+      desc: '',
+      args: [names, package],
+    );
+  }
+
+  /// `{names} — free with {package}. Tariff only for: {others}.`
+  String partnerPackageTariffHintSome(
+    String names,
+    String package,
+    String others,
+  ) {
+    return Intl.message(
+      '$names — free with $package. Tariff only for: $others.',
+      name: 'partnerPackageTariffHintSome',
+      desc: '',
+      args: [names, package, others],
+    );
+  }
+
+  /// `Sell without package`
+  String get partnerPackageSellWithout {
+    return Intl.message(
+      'Sell without package',
+      name: 'partnerPackageSellWithout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use package`
+  String get partnerPackageUseAgain {
+    return Intl.message(
+      'Use package',
+      name: 'partnerPackageUseAgain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Package off — regular sale`
+  String get partnerPackageSkipped {
+    return Intl.message(
+      'Package off — regular sale',
+      name: 'partnerPackageSkipped',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Current tariff`
   String get currentTariff {
     return Intl.message(

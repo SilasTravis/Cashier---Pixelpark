@@ -200,121 +200,132 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m80(count) => "Switch to online mode and sync ${count} sales?";
 
-  static String m81(value) => "Balance: ${value}";
+  static String m81(name) => "${name} · free";
 
-  static String m82(value) => "Card: ${value}";
+  static String m82(name, count, left) =>
+      "${name}: ${count} entries deducted, ${left} left";
 
-  static String m83(value) => "Cash: ${value}";
+  static String m83(names, package) =>
+      "${names} — free with ${package}. No tariff needed.";
 
-  static String m84(value) =>
+  static String m84(names, package, others) =>
+      "${names} — free with ${package}. Tariff only for: ${others}.";
+
+  static String m85(value) => "Balance: ${value}";
+
+  static String m86(value) => "Card: ${value}";
+
+  static String m87(value) => "Cash: ${value}";
+
+  static String m88(value) =>
       "At least ${value} — excess remains on the balance";
 
-  static String m85(name, plan) =>
+  static String m89(name, plan) =>
       "«${name}» already has an active «${plan}» tariff — no second charge.";
 
-  static String m86(plan) =>
+  static String m90(plan) =>
       "The «${plan}» tariff is debited from the balance immediately when printed.";
 
-  static String m87(name, from, to) =>
+  static String m91(name, from, to) =>
       "«${name}»: can\'t switch ${from} → ${to}";
 
-  static String m88(plan) =>
+  static String m92(plan) =>
       "Switch to the «${plan}» tariff? The old sticker will be cancelled and a new QR printed.";
 
-  static String m89(plan, price) =>
+  static String m93(plan, price) =>
       "Switch to «${plan}»? Only the surcharge (${price}) is collected now, in cash or by card — nothing extra lands on the balance. The old sticker is stopped and the new QR prints as an upgrade.";
 
-  static String m90(plan, price) =>
+  static String m94(plan, price) =>
       "Switch to «${plan}»? Only the surcharge (${price}) is debited from the balance. The old sticker is stopped and the new QR prints as an upgrade.";
 
-  static String m91(plan, price) =>
+  static String m95(plan, price) =>
       "Switch to the «${plan}» tariff? The ${plan} price (${price}) will be debited immediately. The old sticker will be cancelled and a new QR printed.";
 
-  static String m92(child, from, to, paid, due) =>
+  static String m96(child, from, to, paid, due) =>
       "${child}: ${from} → ${to}. ${paid} already paid — surcharge: ${due}";
 
-  static String m93(value) => "from ${value} / min";
+  static String m97(value) => "from ${value} / min";
 
-  static String m94(value) => "${value} / day";
+  static String m98(value) => "${value} / day";
 
-  static String m95(value) => "${value} / hour";
+  static String m99(value) => "${value} / hour";
 
-  static String m96(code) =>
+  static String m100(code) =>
       "Blogger promo code ${code} accepted — select a customer";
 
-  static String m97(reason) =>
+  static String m101(reason) =>
       "Promo code not applied, code returned: ${reason}";
 
-  static String m98(date) => "until ${date}";
+  static String m102(date) => "until ${date}";
 
-  static String m99(seconds) => "Waiting for ${seconds} s";
+  static String m103(seconds) => "Waiting for ${seconds} s";
 
-  static String m100(date, name) => "${date} · ${name}";
+  static String m104(date, name) => "${date} · ${name}";
 
-  static String m101(amount, method) =>
+  static String m105(amount, method) =>
       "${amount} will be refunded via ${method}. This action is permanently stored in the audit history.";
 
-  static String m102(balance) => "Customer balance: ${balance}";
+  static String m106(balance) => "Customer balance: ${balance}";
 
-  static String m103(count) =>
+  static String m107(count) =>
       "${count} pass(es) will also be voided and stop working at the gate.";
 
-  static String m104(amount) => "${amount} was refunded successfully";
+  static String m108(amount) => "${amount} was refunded successfully";
 
-  static String m105(count) => "selected: ${count}";
+  static String m109(count) => "selected: ${count}";
 
-  static String m106(count) => "${count}";
+  static String m110(count) => "${count}";
 
-  static String m107(time) => "Shift opened at ${time}";
+  static String m111(time) => "Shift opened at ${time}";
 
-  static String m108(count) => "Activates today → ${count} days";
+  static String m112(count) => "Activates today → ${count} days";
 
-  static String m109(name, left, total) => "${name} · ${left}/${total} left";
+  static String m113(name, left, total) => "${name} · ${left}/${total} left";
 
-  static String m110(count) => "${count} days";
+  static String m114(count) => "${count} days";
 
-  static String m111(name, from, to) => "${name} ${from} → ${to} left";
+  static String m115(name, from, to) => "${name} ${from} → ${to} left";
 
-  static String m112(count) => "${count} entries";
+  static String m116(count) => "${count} entries";
 
-  static String m113(left, total) => "has · ${left}/${total}";
+  static String m117(left, total) => "has · ${left}/${total}";
 
-  static String m114(plan) => "here: ${plan}";
+  static String m118(plan) => "here: ${plan}";
 
-  static String m115(count) => "${count} a week";
+  static String m119(count) => "${count} a week";
 
-  static String m116(reason) =>
+  static String m120(reason) =>
       "Subscription sold, but today\'s entry failed: ${reason}";
 
-  static String m117(price) => "1 entry ${price}";
+  static String m121(price) => "1 entry ${price}";
 
-  static String m118(amount) => "Sell · collect ${amount}";
+  static String m122(amount) => "Sell · collect ${amount}";
 
-  static String m119(names) =>
+  static String m123(names) =>
       "${names} — on subscription (0 so\'m). No tariff needed.";
 
-  static String m120(names, others) =>
+  static String m124(names, others) =>
       "${names} — on subscription (0 so\'m). Tariff only for: ${others}.";
 
-  static String m121(date) => "until ${date} · free today";
+  static String m125(date) => "until ${date} · free today";
 
-  static String m122(synced, failed) =>
+  static String m126(synced, failed) =>
       "${synced} sales synced, ${failed} failed.";
 
-  static String m123(reason) => "Could not sync: ${reason}. Staying offline.";
+  static String m127(reason) => "Could not sync: ${reason}. Staying offline.";
 
-  static String m124(bonus) => "No bonus for a card top-up. In cash: +${bonus}";
+  static String m128(bonus) => "No bonus for a card top-up. In cash: +${bonus}";
 
-  static String m125(amount, bonus) =>
+  static String m129(amount, bonus) =>
       "${amount} more in cash — bonus ${bonus}";
 
-  static String m126(code) => "Code: ${code}";
+  static String m130(code) => "Code: ${code}";
 
-  static String m127(version) => "New version available: ${version}";
+  static String m131(version) => "New version available: ${version}";
 
-  static String m128(paid, due) => "${paid} already paid — surcharge: ${due}.";
+  static String m132(paid, due) => "${paid} already paid — surcharge: ${due}.";
 
-  static String m129(name) =>
+  static String m133(name) =>
       "«${name}» already has an active VIP tariff — no second charge.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -966,6 +977,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "parkingReceiptUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Sale complete. The printer did not confirm the parking slip.",
     ),
+    "partnerPackageChildFree": m81,
+    "partnerPackageDeductLine": m82,
+    "partnerPackageFreeTag": MessageLookupByLibrary.simpleMessage("free"),
+    "partnerPackageSellWithout": MessageLookupByLibrary.simpleMessage(
+      "Sell without package",
+    ),
+    "partnerPackageSkipped": MessageLookupByLibrary.simpleMessage(
+      "Package off — regular sale",
+    ),
+    "partnerPackageTariffHintAll": m83,
+    "partnerPackageTariffHintSome": m84,
+    "partnerPackageUseAgain": MessageLookupByLibrary.simpleMessage(
+      "Use package",
+    ),
     "pay": MessageLookupByLibrary.simpleMessage("Pay"),
     "payFromBalance": MessageLookupByLibrary.simpleMessage("Pay from balance"),
     "paymentAmount": MessageLookupByLibrary.simpleMessage("Payment amount"),
@@ -973,24 +998,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "paymentBalance": MessageLookupByLibrary.simpleMessage(
       "Balance-funded sales",
     ),
-    "paymentBalanceValue": m81,
+    "paymentBalanceValue": m85,
     "paymentCard": MessageLookupByLibrary.simpleMessage("Card"),
-    "paymentCardValue": m82,
+    "paymentCardValue": m86,
     "paymentCash": MessageLookupByLibrary.simpleMessage("Cash"),
-    "paymentCashValue": m83,
+    "paymentCashValue": m87,
     "paymentExcess": MessageLookupByLibrary.simpleMessage(
       "Amount exceeds total",
     ),
     "paymentMatched": MessageLookupByLibrary.simpleMessage("Amount matched"),
-    "paymentMinimumHint": m84,
+    "paymentMinimumHint": m88,
     "paymentMissing": MessageLookupByLibrary.simpleMessage("Amount remaining"),
     "paymentSplit": MessageLookupByLibrary.simpleMessage("Split"),
     "phoneNotFound": MessageLookupByLibrary.simpleMessage("Number not found"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
-    "planAlreadyActive": m85,
-    "planChargedImmediately": m86,
+    "planAlreadyActive": m89,
+    "planChargedImmediately": m90,
     "planSwitch": MessageLookupByLibrary.simpleMessage("Switch tariff"),
-    "planSwitchBlocked": m87,
+    "planSwitchBlocked": m91,
     "planSwitchCollectNow": MessageLookupByLibrary.simpleMessage("Collect now"),
     "planSwitchContinue": MessageLookupByLibrary.simpleMessage("Continue"),
     "planSwitchHourToVipNote": MessageLookupByLibrary.simpleMessage(
@@ -999,15 +1024,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "planSwitchPayInDialog": MessageLookupByLibrary.simpleMessage(
       "A selected child already has another tariff today — the amount due (only the surcharge) is shown in the next window.",
     ),
-    "planSwitchQuestion": m88,
-    "planSwitchUpgradeCollectQuestion": m89,
-    "planSwitchUpgradeQuestion": m90,
-    "planSwitchVipQuestion": m91,
+    "planSwitchQuestion": m92,
+    "planSwitchUpgradeCollectQuestion": m93,
+    "planSwitchUpgradeQuestion": m94,
+    "planSwitchVipQuestion": m95,
     "planUpgradeAndPrint": MessageLookupByLibrary.simpleMessage("Upgrade plan"),
-    "planUpgradeLine": m92,
-    "priceFromPerMinute": m93,
-    "pricePerDay": m94,
-    "pricePerHour": m95,
+    "planUpgradeLine": m96,
+    "priceFromPerMinute": m97,
+    "pricePerDay": m98,
+    "pricePerHour": m99,
     "printParentQr": MessageLookupByLibrary.simpleMessage(
       "Also print parent QR",
     ),
@@ -1035,7 +1060,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "This customer has already used this promo code",
     ),
     "promoCodeBlogger": MessageLookupByLibrary.simpleMessage("Blogger"),
-    "promoCodeBloggerPending": m96,
+    "promoCodeBloggerPending": m100,
     "promoCodeCheck": MessageLookupByLibrary.simpleMessage("Check"),
     "promoCodeChildHasPass": MessageLookupByLibrary.simpleMessage(
       "This child already has a pass today — the promo code only applies to a new entry or a VIP upgrade",
@@ -1060,12 +1085,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoCodeOwnerNotFound": MessageLookupByLibrary.simpleMessage(
       "The promo code owner was not found",
     ),
-    "promoCodeReleased": m97,
+    "promoCodeReleased": m101,
     "promoCodeRemove": MessageLookupByLibrary.simpleMessage(
       "Remove promo code",
     ),
     "promoCodeRetry": MessageLookupByLibrary.simpleMessage("Retry"),
-    "promoCodeValidUntil": m98,
+    "promoCodeValidUntil": m102,
     "promoCodeWrongCustomer": MessageLookupByLibrary.simpleMessage(
       "This promo code belongs to another customer",
     ),
@@ -1086,7 +1111,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reconnectingBody": MessageLookupByLibrary.simpleMessage(
       "The connection to the server dropped. The till is waiting for the internet — as soon as it is back this window closes by itself and work carries on. Nothing to do.",
     ),
-    "reconnectingElapsed": m99,
+    "reconnectingElapsed": m103,
     "reconnectingGoOffline": MessageLookupByLibrary.simpleMessage("Go offline"),
     "reconnectingHide": MessageLookupByLibrary.simpleMessage("Hide"),
     "reconnectingLongHint": MessageLookupByLibrary.simpleMessage(
@@ -1097,7 +1122,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundAction": MessageLookupByLibrary.simpleMessage("Refund"),
     "refundAlreadyAmount": MessageLookupByLibrary.simpleMessage("Refunded"),
     "refundAmount": MessageLookupByLibrary.simpleMessage("Amount to refund"),
-    "refundAuditBy": m100,
+    "refundAuditBy": m104,
     "refundBalanceLimitNote": MessageLookupByLibrary.simpleMessage(
       "Reversing a top-up takes the money back off the balance, so you cannot return more than it still holds.",
     ),
@@ -1105,13 +1130,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundCardWarning": MessageLookupByLibrary.simpleMessage(
       "A card refund must also be completed on the payment terminal. This action does not automatically reverse the terminal transaction.",
     ),
-    "refundConfirmMessage": m101,
+    "refundConfirmMessage": m105,
     "refundConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Confirm refund",
     ),
-    "refundCustomerBalance": m102,
+    "refundCustomerBalance": m106,
     "refundFullBadge": MessageLookupByLibrary.simpleMessage("Fully refunded"),
-    "refundFundedConfirm": m103,
+    "refundFundedConfirm": m107,
     "refundFundedHint": MessageLookupByLibrary.simpleMessage(
       "Tick the passes the customer is handing back: their price returns to the balance first, then goes out as cash or card. Ticked passes are voided at once.",
     ),
@@ -1151,7 +1176,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundSelectedPassesTotal": MessageLookupByLibrary.simpleMessage(
       "Selected passes total",
     ),
-    "refundSuccess": m104,
+    "refundSuccess": m108,
     "refundTitle": MessageLookupByLibrary.simpleMessage("Refund payment"),
     "refundedTotal": MessageLookupByLibrary.simpleMessage("Refunded"),
     "reprint": MessageLookupByLibrary.simpleMessage("Reprint"),
@@ -1164,7 +1189,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchHistory": MessageLookupByLibrary.simpleMessage("Search history"),
     "searchResult": MessageLookupByLibrary.simpleMessage("Search results"),
     "selectForQr": MessageLookupByLibrary.simpleMessage("Select for QR"),
-    "selectedCount": m105,
+    "selectedCount": m109,
     "servicesBirthdaySubtitle": MessageLookupByLibrary.simpleMessage(
       "Package, deposit, pay from balance",
     ),
@@ -1177,10 +1202,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "shiftClose": MessageLookupByLibrary.simpleMessage("Close shift"),
     "shiftClosed": MessageLookupByLibrary.simpleMessage("Shift closed"),
-    "shiftCountUnit": m106,
+    "shiftCountUnit": m110,
     "shiftEnteredChildren": MessageLookupByLibrary.simpleMessage("Went inside"),
     "shiftOpen": MessageLookupByLibrary.simpleMessage("Open shift"),
-    "shiftOpenedAt": m107,
+    "shiftOpenedAt": m111,
     "shiftOpeningCash": MessageLookupByLibrary.simpleMessage(
       "Opening cash (UZS)",
     ),
@@ -1210,7 +1235,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionActivatesToday": MessageLookupByLibrary.simpleMessage(
       "Activates today",
     ),
-    "subscriptionActivatesTodayDays": m108,
+    "subscriptionActivatesTodayDays": m112,
     "subscriptionAlreadyActive": MessageLookupByLibrary.simpleMessage(
       "This child already has a live subscription",
     ),
@@ -1226,15 +1251,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionBlockedWeekly": MessageLookupByLibrary.simpleMessage(
       "weekly limit reached",
     ),
-    "subscriptionChip": m109,
-    "subscriptionDays": m110,
-    "subscriptionDeductLine": m111,
+    "subscriptionChip": m113,
+    "subscriptionDays": m114,
+    "subscriptionDeductLine": m115,
     "subscriptionDeducts": MessageLookupByLibrary.simpleMessage(
       "Taken from the subscription:",
     ),
-    "subscriptionEntries": m112,
-    "subscriptionHas": m113,
-    "subscriptionHere": m114,
+    "subscriptionEntries": m116,
+    "subscriptionHas": m117,
+    "subscriptionHere": m118,
     "subscriptionInsufficient": MessageLookupByLibrary.simpleMessage(
       "Balance plus payment does not cover the price",
     ),
@@ -1242,19 +1267,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionLimitPerDay": MessageLookupByLibrary.simpleMessage(
       "once a day",
     ),
-    "subscriptionLimitPerWeek": m115,
+    "subscriptionLimitPerWeek": m119,
     "subscriptionNoPlans": MessageLookupByLibrary.simpleMessage(
       "No subscriptions are sold at this branch",
     ),
     "subscriptionOffline": MessageLookupByLibrary.simpleMessage(
       "Subscriptions need an internet connection",
     ),
-    "subscriptionPassFailed": m116,
-    "subscriptionPerEntry": m117,
+    "subscriptionPassFailed": m120,
+    "subscriptionPerEntry": m121,
     "subscriptionSell": MessageLookupByLibrary.simpleMessage(
       "Sell subscription",
     ),
-    "subscriptionSellSubmit": m118,
+    "subscriptionSellSubmit": m122,
     "subscriptionSellSubtitle": MessageLookupByLibrary.simpleMessage(
       "One child · not transferable · unused entries burn · no refunds",
     ),
@@ -1274,12 +1299,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "validity starts today",
     ),
     "subscriptionTag": MessageLookupByLibrary.simpleMessage("subscription"),
-    "subscriptionTariffHintAll": m119,
-    "subscriptionTariffHintSome": m120,
+    "subscriptionTariffHintAll": m123,
+    "subscriptionTariffHintSome": m124,
     "subscriptionType": MessageLookupByLibrary.simpleMessage(
       "Subscription type",
     ),
-    "subscriptionUntilFree": m121,
+    "subscriptionUntilFree": m125,
     "subscriptionUseAgain": MessageLookupByLibrary.simpleMessage(
       "Use subscription",
     ),
@@ -1291,9 +1316,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Which child?",
     ),
     "switchAndPrint": MessageLookupByLibrary.simpleMessage("Switch and print"),
-    "syncResultBody": m122,
+    "syncResultBody": m126,
     "syncResultTitle": MessageLookupByLibrary.simpleMessage("Sync result"),
-    "syncTransportFailed": m123,
+    "syncTransportFailed": m127,
     "syncViewFailures": MessageLookupByLibrary.simpleMessage("View"),
     "tabAccount": MessageLookupByLibrary.simpleMessage("Account & QR"),
     "tabEvents": MessageLookupByLibrary.simpleMessage("Events"),
@@ -1314,11 +1339,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("Top up"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Top up balance"),
-    "topupBonusCardNone": m124,
+    "topupBonusCardNone": m128,
     "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
       "Only the cash part earns the bonus",
     ),
-    "topupBonusNext": m125,
+    "topupBonusNext": m129,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("Top up"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage("Top-up amount"),
     "topupConfirmBonus": MessageLookupByLibrary.simpleMessage("Bonus"),
@@ -1379,8 +1404,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Switch to online mode to resend",
     ),
-    "unsyncedSupportCode": m126,
-    "updateAvailable": m127,
+    "unsyncedSupportCode": m130,
+    "updateAvailable": m131,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "updateCheck": MessageLookupByLibrary.simpleMessage("Check for updates"),
     "updateConfirm": MessageLookupByLibrary.simpleMessage("Continue"),
@@ -1422,9 +1447,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Automatic updates work on Windows only",
     ),
-    "upgradeCredit": m128,
+    "upgradeCredit": m132,
     "version": MessageLookupByLibrary.simpleMessage("Version"),
-    "vipAlreadyActive": m129,
+    "vipAlreadyActive": m133,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "The VIP tariff is debited from the balance immediately when printed.",
     ),
