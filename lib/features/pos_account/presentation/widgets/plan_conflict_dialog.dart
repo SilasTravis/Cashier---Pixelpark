@@ -112,6 +112,11 @@ class PlanSwitchCheckout {
     promoCode: request.promoCode,
     checkDiscountId: request.checkDiscountId,
     replacePlan: true,
+    // The conflicted press settled nothing: the free (subscription /
+    // partner package) children go again exactly as they were sent, never
+    // on the paid plan.
+    subscriptionChildIds: request.subscriptionChildIds,
+    partnerPackageChildIds: request.partnerPackageChildIds,
   );
 }
 
