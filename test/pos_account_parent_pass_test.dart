@@ -72,6 +72,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
+    List<String> partnerPackageChildIds = const [],
   }) async => checkoutResult!;
 
   @override

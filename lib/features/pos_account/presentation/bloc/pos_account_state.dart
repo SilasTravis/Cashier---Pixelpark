@@ -55,6 +55,7 @@ class PosAccountState extends Equatable {
     this.promoErrorCode,
     this.promoErrorMessage,
     this.subscriptions = const [],
+    this.partnerPackages = const [],
     this.sellableSubscriptions = const [],
     this.isLoadingSellableSubscriptions = false,
     this.lastSubscriptionSale,
@@ -183,6 +184,11 @@ class PosAccountState extends Equatable {
   /// empty (fetch failed, older backend) simply means a normal sale.
   final List<CustomerSubscription> subscriptions;
 
+  /// The selected customer's family partner packages (shared child entries),
+  /// oldest expiry first — best-effort like [subscriptions]: empty (fetch
+  /// failed, older backend) simply means a normal sale.
+  final List<CustomerPartnerPackage> partnerPackages;
+
   /// Subscription types sellable at this branch — loaded when the sell
   /// modal opens.
   final List<SellableSubscriptionPlan> sellableSubscriptions;
@@ -238,6 +244,7 @@ class PosAccountState extends Equatable {
     String? promoErrorMessage,
     bool clearPromoError = false,
     List<CustomerSubscription>? subscriptions,
+    List<CustomerPartnerPackage>? partnerPackages,
     List<SellableSubscriptionPlan>? sellableSubscriptions,
     bool? isLoadingSellableSubscriptions,
     SubscriptionSaleResult? lastSubscriptionSale,
@@ -298,6 +305,7 @@ class PosAccountState extends Equatable {
           promoErrorMessage ??
           (clearPromoError ? null : this.promoErrorMessage),
       subscriptions: subscriptions ?? this.subscriptions,
+      partnerPackages: partnerPackages ?? this.partnerPackages,
       sellableSubscriptions:
           sellableSubscriptions ?? this.sellableSubscriptions,
       isLoadingSellableSubscriptions:
@@ -349,6 +357,7 @@ class PosAccountState extends Equatable {
     promoErrorCode,
     promoErrorMessage,
     subscriptions,
+    partnerPackages,
     sellableSubscriptions,
     isLoadingSellableSubscriptions,
     lastSubscriptionSale,

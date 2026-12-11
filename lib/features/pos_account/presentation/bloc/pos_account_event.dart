@@ -241,6 +241,7 @@ class PosAccountCheckoutRequested extends PosAccountEvent {
     this.checkDiscountId,
     this.replacePlan = false,
     this.subscriptionChildIds = const [],
+    this.partnerPackageChildIds = const [],
   });
 
   /// Null with no children — a HAMROH / "Qo'shimcha"-products-only sale —
@@ -287,9 +288,15 @@ class PosAccountCheckoutRequested extends PosAccountEvent {
   /// so'm, one entry consumed) — no plan, discount, promo or check share.
   final List<String> subscriptionChildIds;
 
+  /// The subset of [childIds] entering on the family's partner package (0
+  /// so'm, one family entry each) — never also in [subscriptionChildIds];
+  /// no plan, discount, promo or check share.
+  final List<String> partnerPackageChildIds;
+
   @override
   List<Object?> get props => [
     subscriptionChildIds,
+    partnerPackageChildIds,
     planKey,
     childIds,
     products,
@@ -379,6 +386,12 @@ class PosAccountPromoCodeCleared extends PosAccountEvent {
 /// customer — verify it again with that customer's id.
 class _PosAccountPromoCodeRechecked extends PosAccountEvent {
   const _PosAccountPromoCodeRechecked();
+}
+
+/// Reloads the selected customer's family partner packages (on selection,
+/// refresh, and after a sale that may have consumed an entry).
+class PosAccountPartnerPackagesRequested extends PosAccountEvent {
+  const PosAccountPartnerPackagesRequested();
 }
 
 /// Reloads the selected customer's children's live subscriptions (on

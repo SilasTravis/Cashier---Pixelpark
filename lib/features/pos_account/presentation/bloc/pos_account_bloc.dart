@@ -15,6 +15,7 @@ import '../../domain/active_pass.dart';
 import '../../domain/customer.dart';
 import '../../domain/kids_plan.dart';
 import '../../domain/parent_pass.dart';
+import '../../domain/partner_package.dart';
 import '../../domain/customer_transaction.dart';
 import '../../domain/playing_child.dart';
 import '../../domain/pos_entry.dart';
@@ -60,6 +61,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
     on<PosAccountPromoCodeSubmitted>(_onPromoCodeSubmitted);
     on<_PosAccountPromoCodeRechecked>(_onPromoCodeRechecked);
     on<PosAccountSubscriptionsRequested>(_onSubscriptionsRequested);
+    on<PosAccountPartnerPackagesRequested>(_onPartnerPackagesRequested);
     on<PosAccountSellableSubscriptionsRequested>(
       _onSellableSubscriptionsRequested,
     );
@@ -278,6 +280,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         transactionsFailed: false,
         activePasses: [],
         subscriptions: [],
+        partnerPackages: [],
         clearLastSubscriptionSale: true,
         clearPromo: !keepPromo,
         clearPromoError: !keepPromo,
@@ -289,6 +292,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
     add(const PosAccountPlayingRequested());
     add(const PosAccountActivePassesRequested());
     add(const PosAccountSubscriptionsRequested());
+    add(const PosAccountPartnerPackagesRequested());
     add(const PosAccountPromoCodesRequested());
     if (keepPromo && state.promo!.isBlogger) {
       add(const _PosAccountPromoCodeRechecked());
@@ -471,6 +475,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         add(const PosAccountPlayingRequested());
         add(const PosAccountActivePassesRequested());
         add(const PosAccountSubscriptionsRequested());
+        add(const PosAccountPartnerPackagesRequested());
         _refreshTransactionsIfOpened();
       },
     );
@@ -897,6 +902,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
       checkDiscountId: event.checkDiscountId,
       replacePlan: event.replacePlan,
       subscriptionChildIds: event.subscriptionChildIds,
+      partnerPackageChildIds: event.partnerPackageChildIds,
     );
     result.fold(
       (failure) {
@@ -924,6 +930,11 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         // catalog to re-pick from. (This is the only discount check that
         // can fail the WHOLE request — an entry discount is resolved
         // per-child instead, see the `failures` branch below.)
+        // The package ran out (another till, the door) between loading and
+        // this press — nothing was consumed; reload so the page re-prices.
+        if (code?.startsWith('PARTNER_PACKAGE_') ?? false) {
+          add(const PosAccountPartnerPackagesRequested());
+        }
         if (code == 'DISCOUNT_NOT_AVAILABLE') {
           add(const PosAccountDiscountsRequested(force: true));
           // Same for the picked CHECK discount — the sheet clears its
@@ -1000,6 +1011,11 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         if (event.subscriptionChildIds.isNotEmpty ||
             entryResult.entries.any((e) => e.subscription != null)) {
           add(const PosAccountSubscriptionsRequested());
+        }
+        // A package entry consumed one of the family's entries.
+        if (event.partnerPackageChildIds.isNotEmpty ||
+            entryResult.entries.any((e) => e.partnerPackage != null)) {
+          add(const PosAccountPartnerPackagesRequested());
         }
         _refreshTransactionsIfOpened();
         // The free parent sticker rides along with the checkout print —
@@ -1276,6 +1292,37 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
       result.fold((failure) {}, (subscriptions) {
         if (state.selectedCustomer?.id == customer.id && !emit.isDone) {
           emit(state.copyWith(subscriptions: subscriptions));
+        }
+      });
+    } catch (_) {
+      // An unexpected response shape must never break the customer page.
+    }
+  }
+
+  Future<void> _onPartnerPackagesRequested(
+    PosAccountPartnerPackagesRequested event,
+    Emitter<PosAccountState> emit,
+  ) async {
+    final customer = state.selectedCustomer;
+    if (customer == null) return;
+    try {
+      final result = await _repository.listCustomerPartnerPackages(
+        customer.id,
+      );
+      // Best-effort like subscriptions: on failure (or a backend without
+      // the route) the page keeps what it had — empty on a fresh customer —
+      // and sells normally.
+      result.fold((failure) {}, (packages) {
+        if (state.selectedCustomer?.id == customer.id && !emit.isDone) {
+          // A background reload is not an action: it keeps the error the
+          // cashier is reading (e.g. the refused press that triggered it).
+          emit(
+            state.copyWith(
+              partnerPackages: packages,
+              errorMessage: state.errorMessage,
+              errorCode: state.errorCode,
+            ),
+          );
         }
       });
     } catch (_) {

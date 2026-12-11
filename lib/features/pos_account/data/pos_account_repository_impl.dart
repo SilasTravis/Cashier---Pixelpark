@@ -12,6 +12,7 @@ import '../domain/customer_transaction.dart';
 import '../domain/playing_child.dart';
 import '../domain/pos_entry.dart';
 import '../domain/promo_code_check.dart';
+import '../domain/partner_package.dart';
 import '../domain/subscription.dart';
 import 'pos_account_remote_data_source.dart';
 
@@ -152,6 +153,7 @@ class PosAccountRepository {
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
+    List<String> partnerPackageChildIds = const [],
   }) => _call(
     () => remote.planEntryCheckout(
       customerId: customerId,
@@ -168,6 +170,7 @@ class PosAccountRepository {
       checkDiscountId: checkDiscountId,
       replacePlan: replacePlan,
       subscriptionChildIds: subscriptionChildIds,
+      partnerPackageChildIds: partnerPackageChildIds,
     ),
   );
 
@@ -178,6 +181,10 @@ class PosAccountRepository {
   Future<Either<Failure, List<CustomerSubscription>>> listCustomerSubscriptions(
     int customerId,
   ) => _call(() => remote.listCustomerSubscriptions(customerId));
+
+  Future<Either<Failure, List<CustomerPartnerPackage>>>
+  listCustomerPartnerPackages(int customerId) =>
+      _call(() => remote.listCustomerPartnerPackages(customerId));
 
   Future<Either<Failure, SubscriptionSaleResult>> sellSubscription({
     required int customerId,

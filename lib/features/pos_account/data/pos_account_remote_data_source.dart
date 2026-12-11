@@ -12,6 +12,7 @@ import '../domain/customer_transaction.dart';
 import '../domain/playing_child.dart';
 import '../domain/pos_entry.dart';
 import '../domain/promo_code_check.dart';
+import '../domain/partner_package.dart';
 import '../domain/subscription.dart';
 
 /// One product line of a combined checkout: `qty` pieces of `productId`.
@@ -141,6 +142,7 @@ abstract class PosAccountRemoteDataSource {
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
+    List<String> partnerPackageChildIds = const [],
   });
 
   /// `GET /v1/pos/subscriptions` — subscription types sellable at this
@@ -150,6 +152,12 @@ abstract class PosAccountRemoteDataSource {
   /// `GET /v1/pos/customers/:id/subscriptions` — the customer's children's
   /// LIVE subscriptions and whether each can be used here today.
   Future<List<CustomerSubscription>> listCustomerSubscriptions(int customerId);
+
+  /// `GET /v1/pos/customers/:id/partner-packages` — the family's live
+  /// partner packages (shared child entries), oldest expiry first.
+  Future<List<CustomerPartnerPackage>> listCustomerPartnerPackages(
+    int customerId,
+  );
 
   /// `POST /v1/pos/customers/:id/subscriptions` — sells [subscriptionPlanId]
   /// to [childId]. Collected [topupCashUzs]/[topupCardUzs] are credited as a
@@ -503,6 +511,7 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
+    List<String> partnerPackageChildIds = const [],
   }) async {
     final response = await _request(
       () => dio.post(
@@ -549,6 +558,10 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
           // none so older backends never see the field.
           if (subscriptionChildIds.isNotEmpty)
             'subscriptionChildIds': subscriptionChildIds,
+          // Children entering on the family's partner package (0 so'm) —
+          // omitted when none so older backends never see the field.
+          if (partnerPackageChildIds.isNotEmpty)
+            'partnerPackageChildIds': partnerPackageChildIds,
         },
       ),
     );
@@ -593,6 +606,16 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
       () => dio.get('/v1/pos/customers/$customerId/subscriptions'),
     );
     return CustomerSubscription.listFromJson(response);
+  }
+
+  @override
+  Future<List<CustomerPartnerPackage>> listCustomerPartnerPackages(
+    int customerId,
+  ) async {
+    final response = await _request(
+      () => dio.get('/v1/pos/customers/$customerId/partner-packages'),
+    );
+    return CustomerPartnerPackage.listFromJson(response);
   }
 
   @override
@@ -777,6 +800,8 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
           "Promokod faqat yangi propuskka qo'llanadi — bolada bugun propusk bor",
         'SUBSCRIPTION_NOT_USABLE' =>
           "Obunadan bugun foydalanib bo'lmaydi — oddiy tarif bilan soting",
+        'PARTNER_PACKAGE_NOT_USABLE' =>
+          "Paketdan foydalanib bo'lmaydi — oddiy tarif bilan soting",
         _ => json['message'] as String,
       },
     );
