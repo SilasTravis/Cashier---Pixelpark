@@ -112,8 +112,8 @@ class PartnerPackageTariffHint extends StatelessWidget {
 /// One package child of the checkout.
 typedef PartnerPackageCheckoutLine = ({String childName, String packageName});
 
-/// The checkout lines of package children — "Ali · Registon [bepul]
-/// 0 so'm" — and the box "Registon: 3 ta kirish yechiladi, 0 ta qoladi"
+/// The checkout lines of package children — "Ali · Oila paketi [bepul]
+/// 0 so'm" — and the box "Oila paketi: 3 ta kirish yechiladi, 0 ta qoladi"
 /// (one part per package the sale takes entries from).
 class PartnerPackageCheckoutBlock extends StatelessWidget {
   const PartnerPackageCheckoutBlock({

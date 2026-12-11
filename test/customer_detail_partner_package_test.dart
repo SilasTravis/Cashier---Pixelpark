@@ -15,6 +15,7 @@ import 'package:cashier_app/features/pos_account/domain/pos_entry.dart';
 import 'package:cashier_app/features/pos_account/domain/subscription.dart';
 import 'package:cashier_app/features/pos_account/presentation/bloc/pos_account_bloc.dart';
 import 'package:cashier_app/features/pos_account/presentation/widgets/customer_detail_panel.dart';
+import 'package:cashier_app/features/pos_sale/domain/discount.dart';
 
 typedef _Checkout = ({
   String? planKey,
@@ -22,6 +23,8 @@ typedef _Checkout = ({
   List<String> subscriptionChildIds,
   List<String> partnerPackageChildIds,
   Map<String, String> entryDiscounts,
+  Map<String, int> birthdayAges,
+  String? checkDiscountId,
   int cashUzs,
   int cardUzs,
 });
@@ -161,6 +164,8 @@ class _FakeRemote implements PosAccountRemoteDataSource {
       subscriptionChildIds: subscriptionChildIds,
       partnerPackageChildIds: partnerPackageChildIds,
       entryDiscounts: entryDiscounts,
+      birthdayAges: birthdayAges,
+      checkDiscountId: checkDiscountId,
       cashUzs: cashUzs,
       cardUzs: cardUzs,
     ));
@@ -168,8 +173,52 @@ class _FakeRemote implements PosAccountRemoteDataSource {
   }
 
   @override
+  Future<List<Discount>> fetchDiscounts({
+    DiscountScope scope = DiscountScope.goods,
+  }) async => switch (scope) {
+    DiscountScope.check => const [
+      Discount(
+        id: 'c-fixed',
+        name: 'Aksiya',
+        kind: DiscountKind.fixed,
+        value: 30000,
+        scope: DiscountScope.check,
+      ),
+    ],
+    DiscountScope.entry => const [
+      Discount(
+        id: 'e-bday',
+        name: "Tug'ilgan kun",
+        kind: DiscountKind.percent,
+        value: 100,
+        scope: DiscountScope.entry,
+        marksBirthday: true,
+      ),
+    ],
+    _ => const [],
+  };
+
+  @override
+  Future<List<Child>> ensureGroupSeats({
+    required int customerId,
+    required int count,
+  }) async => [
+    for (var i = 1; i <= count; i++)
+      Child(
+        id: 'seat-$i',
+        firstName: 'Guruh',
+        lastName: '$i',
+        birthDate: DateTime(2018, 1, 1),
+        groupSeat: i,
+      ),
+  ];
+
+  @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+PosAccountBloc _blocOf(WidgetTester tester) =>
+    tester.element(find.byType(CustomerDetailPanel)).read<PosAccountBloc>();
 
 Future<_FakeRemote> _pump(WidgetTester tester, _FakeRemote remote) async {
   tester.view.physicalSize = const Size(1600, 1600);
@@ -177,6 +226,8 @@ Future<_FakeRemote> _pump(WidgetTester tester, _FakeRemote remote) async {
   addTearDown(tester.view.reset);
   final bloc = PosAccountBloc(PosAccountRepository(remote))
     ..add(const PosAccountPlansRequested())
+    ..add(const PosAccountDiscountsRequested(scope: DiscountScope.entry))
+    ..add(const PosAccountDiscountsRequested(scope: DiscountScope.check))
     ..add(PosAccountCustomerSelected(_customer()));
   addTearDown(bloc.close);
   await tester.pumpWidget(
@@ -400,5 +451,140 @@ void main() {
     expect(sent.childIds, [_id(0)]);
     expect(sent.partnerPackageChildIds, isEmpty);
     expect(sent.cashUzs, 75000);
+  });
+
+  testWidgets('"Sell without subscription" never moves that child onto the '
+      'package', (tester) async {
+    // Ali has a usable subscription, Bek none; 1 package entry; order Ali,
+    // Bek; the cashier sells Ali without his subscription.
+    final remote = await _pump(
+      tester,
+      _FakeRemote(packages: [_pkg(left: 1)], subscriptions: [_sub(_id(0))]),
+    );
+    await _select(tester, [0, 1]);
+    await tester.tap(find.byKey(const ValueKey('subscription-skip-toggle')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('partner-package-badge-${_id(1)}')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ValueKey('partner-package-badge-${_id(0)}')),
+      findsNothing,
+    );
+    await _pickVip(tester);
+    expect(_payDue(75000), findsOneWidget);
+    await _submit(tester);
+    final sent = remote.checkouts.single;
+    expect(sent.planKey, 'vip');
+    expect(sent.partnerPackageChildIds, [_id(1)]);
+    expect(sent.subscriptionChildIds, isEmpty);
+    expect(sent.childIds, [_id(0), _id(1)]);
+    expect(sent.cashUzs, 75000);
+  });
+
+  testWidgets('a check discount splits over the paid children only', (
+    tester,
+  ) async {
+    final remote = await _pump(tester, _FakeRemote(packages: [_pkg(left: 1)]));
+    await _select(tester, [0, 1, 2]);
+    await _pickVip(tester);
+    await tester.tap(find.text('Check discount'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aksiya'));
+    await tester.pumpAndSettle();
+    // Bek + Dilya: 2 × 75 000 − 30 000 (15 000 each, not 10 000 × 3).
+    expect(find.text('−${formatUzs(15000)}'), findsNWidgets(2));
+    expect(_payDue(120000), findsOneWidget);
+    await _submit(tester);
+    final sent = remote.checkouts.single;
+    expect(sent.checkDiscountId, 'c-fixed');
+    expect(sent.partnerPackageChildIds, [_id(0)]);
+    expect(sent.cashUzs, 120000);
+  });
+
+  testWidgets('a package child sends no birthday age', (tester) async {
+    final remote = await _pump(tester, _FakeRemote(packages: [_pkg(left: 1)]));
+    await _select(tester, [0, 1]);
+    // Ali (on the package) got a birthday discount picked anyway.
+    await tester.tap(find.byKey(const ValueKey('child-discount-button')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Tug'ilgan kun"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('birthday-age-6')));
+    await tester.pumpAndSettle();
+    await _pickVip(tester);
+    await _submit(tester);
+    final sent = remote.checkouts.single;
+    expect(sent.partnerPackageChildIds, [_id(0)]);
+    expect(sent.entryDiscounts, isEmpty);
+    expect(sent.birthdayAges, isEmpty);
+  });
+
+  testWidgets('"Sell without package" resets when the customer changes', (
+    tester,
+  ) async {
+    await _pump(tester, _FakeRemote(packages: [_pkg()]));
+    await _select(tester, [0]);
+    await tester.tap(find.byKey(const ValueKey('partner-package-skip-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Package off — regular sale'), findsOneWidget);
+
+    final other = Customer(
+      id: 8,
+      phoneNumber: '+998901234568',
+      firstName: 'Other',
+      lastName: null,
+      balance: 0,
+      children: _customer().children,
+    );
+    _blocOf(tester).add(PosAccountCustomerSelected(other));
+    await tester.pumpAndSettle();
+    await _select(tester, [0]);
+    expect(find.text('Package off — regular sale'), findsNothing);
+    expect(
+      find.byKey(ValueKey('partner-package-badge-${_id(0)}')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a group (school) sale never uses the family package', (
+    tester,
+  ) async {
+    final onError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (details.exceptionAsString().contains('overflowed')) return;
+      onError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    final remote = await _pump(tester, _FakeRemote(packages: [_pkg()]));
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Group (school)'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(TextField),
+      ),
+      '3',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    // A named child picked too — still a group sale.
+    await _select(tester, [0]);
+    expect(
+      find.byKey(const ValueKey('partner-package-tariff-hint')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('partner-package-checkout-block')),
+      findsNothing,
+    );
+    await _pickVip(tester);
+    await _submit(tester);
+    final sent = remote.checkouts.single;
+    expect(sent.partnerPackageChildIds, isEmpty);
+    expect(sent.childIds, hasLength(4));
   });
 }

@@ -543,13 +543,25 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
             for (final pass in state.activePasses)
               if (!pass.hourEnded) pass.childId,
           };
+          // A child with a usable subscription never takes a package entry,
+          // even under "Obunasiz sotish" (then it is sold as paid).
+          final usableSubscriptionIds = {
+            for (final id in _selectedChildIds)
+              if (subscriptionByChild[id]?.usable ?? false) id,
+          };
+          // A group (school) sale — any anonymous seat selected — never uses
+          // the family package: no allocation, no hint, no box.
+          final groupSale = customer.children.any(
+            (child) =>
+                child.isGroupSeat && _selectedChildIds.contains(child.id),
+          );
           PartnerPackageAllocation allocatePackages({required bool use}) =>
               allocatePartnerPackages(
                 selectedChildIds: _selectedChildIds,
-                subscriptionChildIds: subscriptionIds,
+                subscriptionChildIds: usableSubscriptionIds,
                 excludedChildIds: liveTodayIds,
                 packages: state.partnerPackages,
-                usePackages: use && !offline,
+                usePackages: use && !offline && !groupSale,
               );
           final packageAllocation = allocatePackages(
             use: !_skipPartnerPackages,
@@ -560,6 +572,9 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
               ? allocatePackages(use: true)
               : packageAllocation;
           final packageIds = packageAllocation.childIds.toSet();
+          final childById = {
+            for (final child in customer.children) child.id: child,
+          };
           final paidIds = _selectedChildIds
               .difference(subscriptionIds)
               .difference(packageIds);
@@ -1103,11 +1118,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                   ],
                   freeNames: [
                     for (final id in packageOffer.childIds)
-                      if (customer.children
-                              .where((child) => child.id == id)
-                              .firstOrNull
-                          case final child?)
-                        child.firstName,
+                      if (childById[id] case final child?) child.firstName,
                   ],
                   paidNames: [
                     for (final child in customer.children)
@@ -1301,10 +1312,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                         PartnerPackageCheckoutBlock(
                           lines: [
                             for (final id in packageAllocation.childIds)
-                              if (customer.children
-                                      .where((child) => child.id == id)
-                                      .firstOrNull
-                                  case final child?)
+                              if (childById[id] case final child?)
                                 (
                                   childName: child.fullName,
                                   packageName: packageAllocation
@@ -1383,7 +1391,9 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                     ? const {}
                     : {
                         for (final entry in _childBirthdayAges.entries)
-                          if (_selectedChildIds.contains(entry.key) &&
+                          // Paid children only: subscription / package
+                          // children carry no entry discount, so no age.
+                          if (paidIds.contains(entry.key) &&
                               entry.key != promoChildId &&
                               _childEntryDiscountIds.containsKey(entry.key))
                             entry.key: entry.value,
