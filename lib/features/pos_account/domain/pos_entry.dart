@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../pos_sale/domain/sale_receipt.dart';
+import 'partner_package.dart';
 import 'promo_code_check.dart';
 import 'subscription.dart';
 
@@ -16,6 +17,7 @@ class PosEntry extends Equatable {
     this.upgrade = false,
     this.upgradeCreditUzs = 0,
     this.subscription,
+    this.partnerPackage,
   });
 
   /// One `entries[]` / `pass` item of the plan-entry and subscription APIs.
@@ -31,6 +33,8 @@ class PosEntry extends Equatable {
     upgradeCreditUzs: (json['upgradeCreditUzs'] as int?) ?? 0,
     // Absent on backends without subscriptions — parsed as "none".
     subscription: PassSubscription.tryFromJson(json['subscription']),
+    // Absent/null on backends without till package entries.
+    partnerPackage: PassPartnerPackage.tryFromJson(json['partnerPackage']),
   );
 
   final String childId;
@@ -55,6 +59,10 @@ class PosEntry extends Equatable {
   /// one entry consumed) — null for a regular sale.
   final PassSubscription? subscription;
 
+  /// Set when the pass was issued from the family's partner package (0
+  /// so'm, one family entry consumed) — null for a regular sale.
+  final PassPartnerPackage? partnerPackage;
+
   @override
   List<Object?> get props => [
     childId,
@@ -65,6 +73,7 @@ class PosEntry extends Equatable {
     upgrade,
     upgradeCreditUzs,
     subscription,
+    partnerPackage,
   ];
 }
 
