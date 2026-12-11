@@ -63,8 +63,10 @@ String subscriptionTicketPlanName(PassSubscription subscription) =>
 /// name, upper-cased (the ticket printer transliterates it to ASCII).
 String partnerPackageTicketPlanName(PassPartnerPackage package) {
   final name = package.name.trim().replaceAll(RegExp(r'\s+'), ' ');
-  return '${name.isEmpty ? 'PAKET' : name.toUpperCase()} '
-      '${package.entriesLeft}/${package.entriesTotal} qoldi';
+  final label = name.isEmpty ? 'PAKET' : name.toUpperCase();
+  // Counts absent (total 0): the name alone, never "0/0 qoldi".
+  if (package.entriesTotal <= 0) return label;
+  return '$label ${package.entriesLeft}/${package.entriesTotal} qoldi';
 }
 
 /// The plan line of a pass that cost nothing because of a subscription or
@@ -119,11 +121,6 @@ void printPlanEntryLabels(
   final names = isSchoolGroup(result)
       ? const <String, String>{}
       : childNamesById;
-  // A re-print ([reprintPrepaidPlan] set): each ticket shows what ITS pass
-  // cost — nothing is charged again, so no discount line either.
-  int? ticketPriceUzs(PosEntry entry) => reprintPrepaidPlan == null
-      ? planPriceUzs
-      : reprintTicketPriceUzs(entry, prepaidPlan: reprintPrepaidPlan);
   if (printQr &&
       (result.entries.isNotEmpty || result.companionPasses.isNotEmpty)) {
     printPassesWithTicketFallback(
@@ -143,58 +140,15 @@ void printPlanEntryLabels(
         for (final companion in result.companionPasses)
           (qrData: companion.code, name: 'HAMROH', invertName: true),
       ],
-      tickets: [
-        for (final entry in result.entries)
-          if (entry.upgrade)
-            // An upgrade prints what was actually charged — the surcharge —
-            // not the plan's list price.
-            (
-              qrData: entry.token,
-              childName: names[entry.childId] ?? '',
-              planName: upgradeTicketPlanName(planName),
-              priceUzs: entry.priceUzs ?? 0,
-              discountUzs: 0,
-              discountName: null,
-              ticketId: _ticketId(entry.childId),
-            )
-          else if (freeEntryTicketPlanName(entry) case final freePlan?)
-            // A subscription / partner-package entry costs nothing at the
-            // till — never the plan's list price picked for the others.
-            (
-              qrData: entry.token,
-              childName: childNamesById[entry.childId] ?? '',
-              planName: freePlan,
-              priceUzs: 0,
-              discountUzs: 0,
-              discountName: null,
-              ticketId: _ticketId(entry.childId),
-            )
-          else
-            (
-              qrData: entry.token,
-              childName: names[entry.childId] ?? '',
-              planName: planName ?? '',
-              priceUzs: ticketPriceUzs(entry),
-              discountUzs: planPriceUzs == null || reprintPrepaidPlan != null
-                  ? 0
-                  : entryDiscountsByChild[entry.childId]?.appliedDiscountUzs(
-                          planPriceUzs,
-                        ) ??
-                        0,
-              discountName: entryDiscountsByChild[entry.childId]?.name,
-              ticketId: _ticketId(entry.childId),
-            ),
-        for (final companion in result.companionPasses)
-          (
-            qrData: companion.code,
-            childName: 'HAMROH',
-            planName: 'HAMROH',
-            priceUzs: companionPriceUzs,
-            discountUzs: 0,
-            discountName: null,
-            ticketId: _ticketId(companion.code),
-          ),
-      ],
+      tickets: planEntryTickets(
+        result,
+        childNamesById,
+        planName: planName,
+        planPriceUzs: planPriceUzs,
+        entryDiscountsByChild: entryDiscountsByChild,
+        companionPriceUzs: companionPriceUzs,
+        reprintPrepaidPlan: reprintPrepaidPlan,
+      ),
     );
   }
 
@@ -411,4 +365,87 @@ Future<void> printPassesWithTicketFallback(
       ),
     ),
   );
+}
+
+/// The paper tickets (receipt-printer fallback) of a plan-entry checkout —
+/// one per child pass plus the paid HAMROH stickers. See
+/// [printPlanEntryLabels] for the parameters.
+List<ChildTicketEntry> planEntryTickets(
+  PosEntryResult result,
+  Map<String, String> childNamesById, {
+  String? planName,
+  int? planPriceUzs,
+  Map<String, Discount> entryDiscountsByChild = const {},
+  int companionPriceUzs = 0,
+  bool? reprintPrepaidPlan,
+}) {
+  // A school group's passes carry no child names.
+  final names = isSchoolGroup(result)
+      ? const <String, String>{}
+      : childNamesById;
+  // A re-print ([reprintPrepaidPlan] set): each ticket shows what ITS pass
+  // cost — nothing is charged again, so no discount line either.
+  int? ticketPriceUzs(PosEntry entry) => reprintPrepaidPlan == null
+      ? planPriceUzs
+      : reprintTicketPriceUzs(entry, prepaidPlan: reprintPrepaidPlan);
+  // A prepaid pass the register charged 0 for with no discount to explain
+  // it (e.g. a package/subscription entry whose marker the backend did not
+  // send) prints 0 — never the paid plan's list price.
+  bool freeWithoutReason(PosEntry entry) =>
+      reprintPrepaidPlan == null &&
+      planPriceUzs != null &&
+      entry.priceUzs == 0 &&
+      entryDiscountsByChild[entry.childId] == null;
+  return [
+    for (final entry in result.entries)
+      if (entry.upgrade)
+        // An upgrade prints what was actually charged — the surcharge —
+        // not the plan's list price.
+        (
+          qrData: entry.token,
+          childName: names[entry.childId] ?? '',
+          planName: upgradeTicketPlanName(planName),
+          priceUzs: entry.priceUzs ?? 0,
+          discountUzs: 0,
+          discountName: null,
+          ticketId: _ticketId(entry.childId),
+        )
+      else if (freeEntryTicketPlanName(entry) case final freePlan?)
+        // A subscription / partner-package entry costs nothing at the
+        // till — never the plan's list price picked for the others.
+        (
+          qrData: entry.token,
+          childName: childNamesById[entry.childId] ?? '',
+          planName: freePlan,
+          priceUzs: 0,
+          discountUzs: 0,
+          discountName: null,
+          ticketId: _ticketId(entry.childId),
+        )
+      else
+        (
+          qrData: entry.token,
+          childName: names[entry.childId] ?? '',
+          planName: planName ?? '',
+          priceUzs: freeWithoutReason(entry) ? 0 : ticketPriceUzs(entry),
+          discountUzs: planPriceUzs == null || reprintPrepaidPlan != null
+              ? 0
+              : entryDiscountsByChild[entry.childId]?.appliedDiscountUzs(
+                      planPriceUzs,
+                    ) ??
+                    0,
+          discountName: entryDiscountsByChild[entry.childId]?.name,
+          ticketId: _ticketId(entry.childId),
+        ),
+    for (final companion in result.companionPasses)
+      (
+        qrData: companion.code,
+        childName: 'HAMROH',
+        planName: 'HAMROH',
+        priceUzs: companionPriceUzs,
+        discountUzs: 0,
+        discountName: null,
+        ticketId: _ticketId(companion.code),
+      ),
+  ];
 }
