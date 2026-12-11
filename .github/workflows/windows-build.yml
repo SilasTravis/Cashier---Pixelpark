@@ -19,6 +19,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      # flutter-action unpacks the SDK with `unzip` from Git Bash. The
+      # windows-2025 runner image 20261207 ships without it, so jobs landing
+      # on that image died in the setup step ("unzip: command not found").
+      - name: Make sure unzip is available
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
       - uses: subosito/flutter-action@v2
         with:
           # Pinned, not "stable": phosphor_flutter 2.1.0 (latest on pub.dev)
@@ -50,6 +56,12 @@ jobs:
           # Full history + tags: the release step needs them to detect an
           # already-published version and to build notes since the last tag.
           fetch-depth: 0
+      # flutter-action unpacks the SDK with `unzip` from Git Bash. The
+      # windows-2025 runner image 20261207 ships without it, so jobs landing
+      # on that image died in the setup step ("unzip: command not found").
+      - name: Make sure unzip is available
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
       - uses: subosito/flutter-action@v2
         with:
           # Pinned, not "stable": phosphor_flutter 2.1.0 (latest on pub.dev)
