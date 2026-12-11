@@ -5,6 +5,7 @@ import '../../../../core/printing/child_ticket_printer.dart';
 import '../../../../core/printing/gate_pass_label_printer.dart';
 import '../../../../core/local_source/local_source.dart';
 import '../../../../core/theme/nocturne_colors.dart';
+import '../../domain/partner_package.dart';
 import '../../domain/pos_entry.dart';
 import '../../domain/subscription.dart';
 import '../../../pos_sale/domain/discount.dart';
@@ -56,6 +57,27 @@ int? reprintTicketPriceUzs(PosEntry entry, {required bool prepaidPlan}) {
 /// (ASCII, like every ticket line).
 String subscriptionTicketPlanName(PassSubscription subscription) =>
     'OBUNA ${subscription.entriesLeft}/${subscription.entriesTotal} qoldi';
+
+/// The plan line of a partner-package pass's paper ticket, where the
+/// subscription line is printed: "<NAME> 2/3 qoldi" — the package's own
+/// name, upper-cased (the ticket printer transliterates it to ASCII).
+String partnerPackageTicketPlanName(PassPartnerPackage package) {
+  final name = package.name.trim().replaceAll(RegExp(r'\s+'), ' ');
+  return '${name.isEmpty ? 'PAKET' : name.toUpperCase()} '
+      '${package.entriesLeft}/${package.entriesTotal} qoldi';
+}
+
+/// The plan line of a pass that cost nothing because of a subscription or
+/// the family's partner package — null for any other pass.
+String? freeEntryTicketPlanName(PosEntry entry) {
+  if (entry.subscription case final subscription?) {
+    return subscriptionTicketPlanName(subscription);
+  }
+  if (entry.partnerPackage case final package?) {
+    return partnerPackageTicketPlanName(package);
+  }
+  return null;
+}
 
 /// A checkout of this many children or more is a school group: its paper
 /// carries no child names (one "plan × N" line on the receipt, nameless
@@ -135,13 +157,13 @@ void printPlanEntryLabels(
               discountName: null,
               ticketId: _ticketId(entry.childId),
             )
-          else if (entry.subscription case final subscription?)
-            // A subscription entry costs nothing at the till — never the
-            // plan's list price picked for the other children.
+          else if (freeEntryTicketPlanName(entry) case final freePlan?)
+            // A subscription / partner-package entry costs nothing at the
+            // till — never the plan's list price picked for the others.
             (
               qrData: entry.token,
               childName: childNamesById[entry.childId] ?? '',
-              planName: subscriptionTicketPlanName(subscription),
+              planName: freePlan,
               priceUzs: 0,
               discountUzs: 0,
               discountName: null,
