@@ -94,6 +94,12 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
 
   Timer? _debounce;
 
+  /// Sequence of partner-package loads: only the latest one's answer may
+  /// land (reloads run concurrently and can answer out of order). Bumped
+  /// whenever the selected customer changes, so an answer for the previous
+  /// family is dropped too.
+  int _packagesLoadSeq = 0;
+
   void _onDigitPressed(
     PosAccountDigitPressed event,
     Emitter<PosAccountState> emit,
@@ -196,8 +202,12 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         results: [],
         selectedCustomer: null,
         clearSelected: true,
+        // No customer — nothing of the previous family may stay behind.
+        subscriptions: [],
+        partnerPackages: [],
       ),
     );
+    _packagesLoadSeq++;
     final result = await _repository.searchCustomers(query);
     result.fold(
       (failure) => emit(
@@ -268,6 +278,7 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
       ...state.customerHistory.where((item) => item.id != event.customer.id),
     ].take(10).toList();
     final keepPromo = _keepsPromoFor(event.customer);
+    _packagesLoadSeq++;
     emit(
       state.copyWith(
         selectedCustomer: event.customer,
@@ -500,17 +511,22 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
       ),
       (customer) {
         final keepPromo = _keepsPromoFor(customer);
+        _packagesLoadSeq++;
         emit(
           state.copyWith(
             isBusy: false,
             selectedCustomer: customer,
             results: [customer],
+            // A brand-new family: nothing of the previous one stays.
+            subscriptions: [],
+            partnerPackages: [],
             clearPromo: !keepPromo,
             clearPromoError: !keepPromo,
             clearCustomerPromoCodes: true,
             promoCodesFailed: false,
           ),
         );
+        add(const PosAccountPartnerPackagesRequested());
         if (keepPromo && state.promo!.isBlogger) {
           add(const _PosAccountPromoCodeRechecked());
         }
@@ -1305,8 +1321,11 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
   ) async {
     final customer = state.selectedCustomer;
     if (customer == null) return;
+    final seq = ++_packagesLoadSeq;
     try {
       final result = await _repository.listCustomerPartnerPackages(customer.id);
+      // A newer load (or another customer) has started since — drop this.
+      if (seq != _packagesLoadSeq) return;
       // Best-effort like subscriptions: on failure (or a backend without
       // the route) the page keeps what it had — empty on a fresh customer —
       // and sells normally.
