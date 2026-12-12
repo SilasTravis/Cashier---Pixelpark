@@ -980,16 +980,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "partnerPackageChildFree": m81,
     "partnerPackageDeductLine": m82,
     "partnerPackageFreeTag": MessageLookupByLibrary.simpleMessage("free"),
-    "partnerPackageSellWithout": MessageLookupByLibrary.simpleMessage(
-      "Sell without package",
-    ),
     "partnerPackageSkipped": MessageLookupByLibrary.simpleMessage(
       "Package off — regular sale",
     ),
     "partnerPackageTariffHintAll": m83,
     "partnerPackageTariffHintSome": m84,
-    "partnerPackageUseAgain": MessageLookupByLibrary.simpleMessage(
-      "Use package",
+    "partnerPackageUseToggle": MessageLookupByLibrary.simpleMessage(
+      "Use package entries",
     ),
     "pay": MessageLookupByLibrary.simpleMessage("Pay"),
     "payFromBalance": MessageLookupByLibrary.simpleMessage("Pay from balance"),

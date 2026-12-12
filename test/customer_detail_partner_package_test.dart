@@ -409,6 +409,42 @@ void main() {
     expect(sent.cashUzs, 150000);
   });
 
+  testWidgets('the checkout switch turns the package off and back on', (
+    tester,
+  ) async {
+    final remote = await _pump(tester, _FakeRemote(packages: [_pkg()]));
+    await _select(tester, [0, 1]);
+    final checkoutToggle = find.byKey(
+      const ValueKey('partner-package-checkout-toggle'),
+    );
+    expect(checkoutToggle, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('partner-package-checkout-block')),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(checkoutToggle);
+    await tester.tap(checkoutToggle);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('partner-package-checkout-block')),
+      findsNothing,
+    );
+    expect(find.text('Package off — regular sale'), findsOneWidget);
+    // Still there (muted) so the package can come back from the checkout.
+    expect(checkoutToggle, findsOneWidget);
+
+    await tester.ensureVisible(checkoutToggle);
+    await tester.tap(checkoutToggle);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('partner-package-checkout-block')),
+      findsOneWidget,
+    );
+    await _submit(tester);
+    expect(remote.checkouts.single.partnerPackageChildIds, hasLength(2));
+  });
+
   testWidgets('a child with a live pass today does not take an entry', (
     tester,
   ) async {

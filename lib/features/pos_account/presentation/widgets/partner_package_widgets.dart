@@ -37,8 +37,8 @@ class PartnerPackageChildBadge extends StatelessWidget {
 }
 
 /// The tariff step's violet line while package children are selected —
-/// who enters free and who still needs a tariff — with the "Paketsiz
-/// sotish" toggle for this stop.
+/// who enters free and who still needs a tariff — with the "Paketdan
+/// foydalanish" switch for this stop.
 class PartnerPackageTariffHint extends StatelessWidget {
   const PartnerPackageTariffHint({
     super.key,
@@ -75,14 +75,116 @@ class PartnerPackageTariffHint extends StatelessWidget {
             paidNames.join(', '),
           );
     final color = skipped ? p.textMuted : p.subscription;
-    return Row(
+    return Container(
       key: const ValueKey('partner-package-tariff-hint'),
+      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: skipped ? null : p.subscriptionSoft,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: skipped
+              ? p.textMuted.withValues(alpha: 0.4)
+              : p.subscriptionBorder,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(PhosphorIconsRegular.gift, size: 16, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyles.body.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          PartnerPackageUseSwitch(
+            key: const ValueKey('partner-package-skip-toggle'),
+            on: !skipped,
+            onToggle: onToggleSkipped,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Paketdan foydalanish [switch]" — the cashier's one control for using the
+/// family package's free entries in this sale. On = entries are taken.
+class PartnerPackageUseSwitch extends StatelessWidget {
+  const PartnerPackageUseSwitch({
+    super.key,
+    required this.on,
+    required this.onToggle,
+  });
+
+  final bool on;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PosPalette.of(context);
+    return InkWell(
+      onTap: onToggle,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppLocalization.of(context).partnerPackageUseToggle,
+              style: AppTextStyles.body.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: on ? p.subscription : p.textMuted,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Switch(
+              value: on,
+              onChanged: (_) => onToggle(),
+              activeTrackColor: p.subscription,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The checkout's package switch, under the package lines (or alone, muted,
+/// while the package is off) so the cashier can turn the free entries off or
+/// back on right where the money is.
+class PartnerPackageCheckoutToggle extends StatelessWidget {
+  const PartnerPackageCheckoutToggle({
+    super.key,
+    required this.packageNames,
+    required this.skipped,
+    required this.onToggleSkipped,
+  });
+
+  final List<String> packageNames;
+  final bool skipped;
+  final VoidCallback onToggleSkipped;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PosPalette.of(context);
+    final color = skipped ? p.textMuted : p.subscription;
+    return Row(
       children: [
-        Icon(PhosphorIconsRegular.gift, size: 15, color: color),
-        const SizedBox(width: 6),
+        Icon(PhosphorIconsRegular.gift, size: 16, color: color),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            text,
+            packageNames.join(', '),
+            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.body.copyWith(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -90,19 +192,10 @@ class PartnerPackageTariffHint extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(
-          key: const ValueKey('partner-package-skip-toggle'),
-          onPressed: onToggleSkipped,
-          style: TextButton.styleFrom(
-            foregroundColor: p.subscription,
-            visualDensity: VisualDensity.compact,
-          ),
-          child: Text(
-            skipped
-                ? l10n.partnerPackageUseAgain
-                : l10n.partnerPackageSellWithout,
-            style: const TextStyle(fontSize: 12.5),
-          ),
+        PartnerPackageUseSwitch(
+          key: const ValueKey('partner-package-checkout-toggle'),
+          on: !skipped,
+          onToggle: onToggleSkipped,
         ),
       ],
     );

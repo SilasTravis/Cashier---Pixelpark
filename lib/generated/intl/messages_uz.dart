@@ -1016,16 +1016,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "partnerPackageChildFree": m81,
     "partnerPackageDeductLine": m82,
     "partnerPackageFreeTag": MessageLookupByLibrary.simpleMessage("bepul"),
-    "partnerPackageSellWithout": MessageLookupByLibrary.simpleMessage(
-      "Paketsiz sotish",
-    ),
     "partnerPackageSkipped": MessageLookupByLibrary.simpleMessage(
       "Paket ishlatilmaydi — oddiy sotuv",
     ),
     "partnerPackageTariffHintAll": m83,
     "partnerPackageTariffHintSome": m84,
-    "partnerPackageUseAgain": MessageLookupByLibrary.simpleMessage(
-      "Paket bilan",
+    "partnerPackageUseToggle": MessageLookupByLibrary.simpleMessage(
+      "Paketdan foydalanish",
     ),
     "pay": MessageLookupByLibrary.simpleMessage("To‘lash"),
     "payFromBalance": MessageLookupByLibrary.simpleMessage("Balansdan yechish"),

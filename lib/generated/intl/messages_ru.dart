@@ -1031,15 +1031,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "partnerPackageChildFree": m81,
     "partnerPackageDeductLine": m82,
     "partnerPackageFreeTag": MessageLookupByLibrary.simpleMessage("бесплатно"),
-    "partnerPackageSellWithout": MessageLookupByLibrary.simpleMessage(
-      "Продать без пакета",
-    ),
     "partnerPackageSkipped": MessageLookupByLibrary.simpleMessage(
       "Пакет не используется — обычная продажа",
     ),
     "partnerPackageTariffHintAll": m83,
     "partnerPackageTariffHintSome": m84,
-    "partnerPackageUseAgain": MessageLookupByLibrary.simpleMessage("С пакетом"),
+    "partnerPackageUseToggle": MessageLookupByLibrary.simpleMessage(
+      "Использовать пакет",
+    ),
     "pay": MessageLookupByLibrary.simpleMessage("Оплатить"),
     "payFromBalance": MessageLookupByLibrary.simpleMessage("Списать с баланса"),
     "paymentAmount": MessageLookupByLibrary.simpleMessage("Сумма оплаты"),

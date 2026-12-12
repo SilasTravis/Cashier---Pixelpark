@@ -1285,7 +1285,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
             }),
             selectedChildCount: paidIds.length,
             enterChildCount: _selectedChildIds.length,
-            subscriptionBlock: subscriptionIds.isEmpty && packageIds.isEmpty
+            subscriptionBlock: subscriptionIds.isEmpty && packageOffer.isEmpty
                 ? null
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1306,7 +1306,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                                 ),
                           ],
                         ),
-                      if (subscriptionIds.isNotEmpty && packageIds.isNotEmpty)
+                      if (subscriptionIds.isNotEmpty && !packageOffer.isEmpty)
                         const SizedBox(height: 10),
                       if (packageIds.isNotEmpty)
                         PartnerPackageCheckoutBlock(
@@ -1321,6 +1321,18 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                                 ),
                           ],
                           usages: packageAllocation.usages,
+                        ),
+                      if (packageIds.isNotEmpty) const SizedBox(height: 8),
+                      if (!packageOffer.isEmpty)
+                        PartnerPackageCheckoutToggle(
+                          packageNames: [
+                            for (final usage in packageOffer.usages)
+                              usage.package.displayName,
+                          ],
+                          skipped: _skipPartnerPackages,
+                          onToggleSkipped: () => setState(
+                            () => _skipPartnerPackages = !_skipPartnerPackages,
+                          ),
                         ),
                     ],
                   ),

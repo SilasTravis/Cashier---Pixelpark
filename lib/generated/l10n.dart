@@ -4358,21 +4358,11 @@ class AppLocalization {
     );
   }
 
-  /// `Sell without package`
-  String get partnerPackageSellWithout {
+  /// `Use package entries`
+  String get partnerPackageUseToggle {
     return Intl.message(
-      'Sell without package',
-      name: 'partnerPackageSellWithout',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Use package`
-  String get partnerPackageUseAgain {
-    return Intl.message(
-      'Use package',
-      name: 'partnerPackageUseAgain',
+      'Use package entries',
+      name: 'partnerPackageUseToggle',
       desc: '',
       args: [],
     );
