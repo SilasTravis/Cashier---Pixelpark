@@ -971,12 +971,15 @@ class PosAccountBloc extends Bloc<PosAccountEvent, PosAccountState> {
         // keep it on screen for another child, with the reason under it.
         final promoOutcome = entryResult.promoCode;
         final promoReleased = promoOutcome != null && !promoOutcome.applied;
-        // Released only because its child hit a plan-switch conflict — the
+        // Released only because a child it was for hit a plan-switch conflict
+        // (which holds the whole checkout) — the
         // confirm dialog re-sends the code, so no "not applied" note.
         final awaitingSwitch =
             promoReleased &&
             entryResult.conflicts.any(
-              (c) => c.childId == promoOutcome.childId && c.switchable,
+              (c) =>
+                  c.switchable &&
+                  (event.promoCode?.childIds.contains(c.childId) ?? false),
             );
         final releaseReason = promoReleased
             ? entryResult.failures

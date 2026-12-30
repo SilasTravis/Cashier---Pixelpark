@@ -252,85 +252,90 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m99(value) => "${value} / час";
 
-  static String m100(code) =>
+  static String m100(count) => "Всем выбранным детям: ${count}";
+
+  static String m101(code) =>
       "Промокод блогера ${code} принят — выберите клиента";
 
-  static String m101(reason) =>
+  static String m102(count, max) =>
+      "Промокод применён к детям: ${count} (не более ${max})";
+
+  static String m103(reason) =>
       "Промокод не применён, код возвращён: ${reason}";
 
-  static String m102(date) => "до ${date}";
+  static String m104(date) => "до ${date}";
 
-  static String m103(seconds) => "Ожидание: ${seconds} с";
+  static String m105(seconds) => "Ожидание: ${seconds} с";
 
-  static String m104(date, name) => "${date} · ${name}";
+  static String m106(date, name) => "${date} · ${name}";
 
-  static String m105(amount, method) =>
+  static String m107(amount, method) =>
       "${amount} будет возвращено способом «${method}». Действие навсегда сохранится в истории аудита.";
 
-  static String m106(balance) => "Баланс клиента: ${balance}";
+  static String m108(balance) => "Баланс клиента: ${balance}";
 
-  static String m107(count) =>
+  static String m109(count) =>
       "Также будет аннулировано пропусков: ${count} — они перестанут работать на входе.";
 
-  static String m108(amount) => "Успешно возвращено ${amount}";
+  static String m110(amount) => "Успешно возвращено ${amount}";
 
-  static String m109(count) => "выбрано: ${count}";
+  static String m111(count) => "выбрано: ${count}";
 
-  static String m110(count) => "${count} шт.";
+  static String m112(count) => "${count} шт.";
 
-  static String m111(time) => "Смена открыта в ${time}";
+  static String m113(time) => "Смена открыта в ${time}";
 
-  static String m112(count) => "Активируется сегодня → ${count} дн.";
+  static String m114(count) => "Активируется сегодня → ${count} дн.";
 
-  static String m113(name, left, total) =>
+  static String m115(name, left, total) =>
       "${name} · осталось ${left}/${total}";
 
-  static String m114(count) => "${count} дн.";
+  static String m116(count) => "${count} дн.";
 
-  static String m115(name, from, to) => "${name} ${from} → ${to}";
+  static String m117(name, from, to) => "${name} ${from} → ${to}";
 
-  static String m116(count) => "${count} входов";
+  static String m118(count) => "${count} входов";
 
-  static String m117(left, total) => "есть · ${left}/${total}";
+  static String m119(left, total) => "есть · ${left}/${total}";
 
-  static String m118(plan) => "здесь: ${plan}";
+  static String m120(plan) => "здесь: ${plan}";
 
-  static String m119(count) => "${count} раз в неделю";
+  static String m121(count) => "${count} раз в неделю";
 
-  static String m120(reason) =>
+  static String m122(reason) =>
       "Абонемент продан, но вход на сегодня не выдан: ${reason}";
 
-  static String m121(price) => "1 вход ${price}";
+  static String m123(price) => "1 вход ${price}";
 
-  static String m122(amount) => "Продать · принять ${amount}";
+  static String m124(amount) => "Продать · принять ${amount}";
 
-  static String m123(names) =>
+  static String m125(names) =>
       "${names} — по абонементу (0 сум). Тариф не нужен.";
 
-  static String m124(names, others) =>
+  static String m126(names, others) =>
       "${names} — по абонементу (0 сум). Тариф только для: ${others}.";
 
-  static String m125(date) => "до ${date} · сегодня бесплатно";
+  static String m127(date) => "до ${date} · сегодня бесплатно";
 
-  static String m126(synced, failed) =>
+  static String m128(synced, failed) =>
       "Синхронизировано: ${synced}, с ошибкой: ${failed}.";
 
-  static String m127(reason) =>
+  static String m129(reason) =>
       "Не удалось синхронизировать: ${reason}. Офлайн-режим продолжается.";
 
-  static String m128(bonus) =>
+  static String m130(bonus) =>
       "При пополнении картой бонуса нет. Наличными: +${bonus}";
 
-  static String m129(amount, bonus) =>
+  static String m131(amount, bonus) =>
       "Ещё ${amount} наличными — бонус ${bonus}";
 
-  static String m130(code) => "Код: ${code}";
+  static String m132(code) => "Код: ${code}";
 
-  static String m131(version) => "Доступна новая версия: ${version}";
+  static String m133(version) => "Доступна новая версия: ${version}";
 
-  static String m132(paid, due) => "Уже оплачено ${paid} — доплата: ${due}.";
+  static String m134(paid, due) => "Уже оплачено ${paid} — доплата: ${due}.";
 
-  static String m133(name) =>
+  static String m135(name) =>
       "«${name}» уже на активном VIP-тарифе — повторная оплата не взимается.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -1108,11 +1113,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoCodeActiveHint": MessageLookupByLibrary.simpleMessage(
       "Сверьте код с кодом из SMS клиента",
     ),
+    "promoCodeAllChildren": m100,
     "promoCodeAlreadyUsedByCustomer": MessageLookupByLibrary.simpleMessage(
       "Этот клиент уже использовал этот промокод",
     ),
     "promoCodeBlogger": MessageLookupByLibrary.simpleMessage("Блогер"),
-    "promoCodeBloggerPending": m100,
+    "promoCodeBloggerPending": m101,
     "promoCodeCheck": MessageLookupByLibrary.simpleMessage("Проверить"),
     "promoCodeChildHasPass": MessageLookupByLibrary.simpleMessage(
       "У ребёнка уже есть пропуск на сегодня — промокод действует только на новый вход или переход на VIP",
@@ -1127,6 +1133,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoCodeLimitReached": MessageLookupByLibrary.simpleMessage(
       "Лимит использований промокода исчерпан",
     ),
+    "promoCodeLimitedChildren": m102,
     "promoCodeLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось загрузить промокоды",
     ),
@@ -1139,10 +1146,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoCodeOwnerNotFound": MessageLookupByLibrary.simpleMessage(
       "Владелец промокода не найден",
     ),
-    "promoCodeReleased": m101,
+    "promoCodeReleased": m103,
     "promoCodeRemove": MessageLookupByLibrary.simpleMessage("Убрать промокод"),
     "promoCodeRetry": MessageLookupByLibrary.simpleMessage("Повторить"),
-    "promoCodeValidUntil": m102,
+    "promoCodeValidUntil": m104,
     "promoCodeWrongCustomer": MessageLookupByLibrary.simpleMessage(
       "Этот промокод принадлежит другому клиенту",
     ),
@@ -1163,7 +1170,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reconnectingBody": MessageLookupByLibrary.simpleMessage(
       "Связь с сервером прервалась. Касса ждёт интернет — как только он вернётся, окно закроется само и работа продолжится. Ничего делать не нужно.",
     ),
-    "reconnectingElapsed": m103,
+    "reconnectingElapsed": m105,
     "reconnectingGoOffline": MessageLookupByLibrary.simpleMessage(
       "Перейти в офлайн",
     ),
@@ -1178,7 +1185,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundAction": MessageLookupByLibrary.simpleMessage("Возврат"),
     "refundAlreadyAmount": MessageLookupByLibrary.simpleMessage("Возвращено"),
     "refundAmount": MessageLookupByLibrary.simpleMessage("Сумма возврата"),
-    "refundAuditBy": m104,
+    "refundAuditBy": m106,
     "refundBalanceLimitNote": MessageLookupByLibrary.simpleMessage(
       "Возврат пополнения списывается с баланса, поэтому вернуть больше, чем на нём осталось, нельзя.",
     ),
@@ -1186,13 +1193,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundCardWarning": MessageLookupByLibrary.simpleMessage(
       "Возврат на карту также нужно отдельно выполнить на платёжном терминале. Это действие не отменяет транзакцию терминала автоматически.",
     ),
-    "refundConfirmMessage": m105,
+    "refundConfirmMessage": m107,
     "refundConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Подтвердите возврат",
     ),
-    "refundCustomerBalance": m106,
+    "refundCustomerBalance": m108,
     "refundFullBadge": MessageLookupByLibrary.simpleMessage("Полный возврат"),
-    "refundFundedConfirm": m107,
+    "refundFundedConfirm": m109,
     "refundFundedHint": MessageLookupByLibrary.simpleMessage(
       "Отметьте пропуска, которые клиент возвращает: их стоимость сначала вернётся на баланс, затем будет выдана наличными или картой. Отмеченные пропуска сразу аннулируются.",
     ),
@@ -1230,7 +1237,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refundSelectedPassesTotal": MessageLookupByLibrary.simpleMessage(
       "Сумма выбранных пропусков",
     ),
-    "refundSuccess": m108,
+    "refundSuccess": m110,
     "refundTitle": MessageLookupByLibrary.simpleMessage("Возврат платежа"),
     "refundedTotal": MessageLookupByLibrary.simpleMessage("Возвращено"),
     "reprint": MessageLookupByLibrary.simpleMessage("Повторная печать"),
@@ -1243,7 +1250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchHistory": MessageLookupByLibrary.simpleMessage("История поиска"),
     "searchResult": MessageLookupByLibrary.simpleMessage("Результаты поиска"),
     "selectForQr": MessageLookupByLibrary.simpleMessage("Выберите для QR"),
-    "selectedCount": m109,
+    "selectedCount": m111,
     "servicesBirthdaySubtitle": MessageLookupByLibrary.simpleMessage(
       "Пакет, залог, оплата с баланса",
     ),
@@ -1256,12 +1263,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "shiftClose": MessageLookupByLibrary.simpleMessage("Закрыть смену"),
     "shiftClosed": MessageLookupByLibrary.simpleMessage("Смена закрыта"),
-    "shiftCountUnit": m110,
+    "shiftCountUnit": m112,
     "shiftEnteredChildren": MessageLookupByLibrary.simpleMessage(
       "Зашли внутрь",
     ),
     "shiftOpen": MessageLookupByLibrary.simpleMessage("Открыть смену"),
-    "shiftOpenedAt": m111,
+    "shiftOpenedAt": m113,
     "shiftOpeningCash": MessageLookupByLibrary.simpleMessage(
       "Начальные наличные (сум)",
     ),
@@ -1293,7 +1300,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionActivatesToday": MessageLookupByLibrary.simpleMessage(
       "Активируется сегодня",
     ),
-    "subscriptionActivatesTodayDays": m112,
+    "subscriptionActivatesTodayDays": m114,
     "subscriptionAlreadyActive": MessageLookupByLibrary.simpleMessage(
       "У ребёнка уже есть активный абонемент",
     ),
@@ -1309,15 +1316,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionBlockedWeekly": MessageLookupByLibrary.simpleMessage(
       "недельный лимит исчерпан",
     ),
-    "subscriptionChip": m113,
-    "subscriptionDays": m114,
-    "subscriptionDeductLine": m115,
+    "subscriptionChip": m115,
+    "subscriptionDays": m116,
+    "subscriptionDeductLine": m117,
     "subscriptionDeducts": MessageLookupByLibrary.simpleMessage(
       "Списывается с абонемента:",
     ),
-    "subscriptionEntries": m116,
-    "subscriptionHas": m117,
-    "subscriptionHere": m118,
+    "subscriptionEntries": m118,
+    "subscriptionHas": m119,
+    "subscriptionHere": m120,
     "subscriptionInsufficient": MessageLookupByLibrary.simpleMessage(
       "Баланса и оплаты не хватает на абонемент",
     ),
@@ -1327,19 +1334,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionLimitPerDay": MessageLookupByLibrary.simpleMessage(
       "1 раз в день",
     ),
-    "subscriptionLimitPerWeek": m119,
+    "subscriptionLimitPerWeek": m121,
     "subscriptionNoPlans": MessageLookupByLibrary.simpleMessage(
       "В этом филиале нет абонементов для продажи",
     ),
     "subscriptionOffline": MessageLookupByLibrary.simpleMessage(
       "Абонемент продаётся только онлайн",
     ),
-    "subscriptionPassFailed": m120,
-    "subscriptionPerEntry": m121,
+    "subscriptionPassFailed": m122,
+    "subscriptionPerEntry": m123,
     "subscriptionSell": MessageLookupByLibrary.simpleMessage(
       "Продать абонемент",
     ),
-    "subscriptionSellSubmit": m122,
+    "subscriptionSellSubmit": m124,
     "subscriptionSellSubtitle": MessageLookupByLibrary.simpleMessage(
       "Одному ребёнку · не передаётся · неиспользованные входы сгорают · деньги не возвращаются",
     ),
@@ -1357,10 +1364,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "срок начинается сегодня",
     ),
     "subscriptionTag": MessageLookupByLibrary.simpleMessage("абонемент"),
-    "subscriptionTariffHintAll": m123,
-    "subscriptionTariffHintSome": m124,
+    "subscriptionTariffHintAll": m125,
+    "subscriptionTariffHintSome": m126,
     "subscriptionType": MessageLookupByLibrary.simpleMessage("Тип абонемента"),
-    "subscriptionUntilFree": m125,
+    "subscriptionUntilFree": m127,
     "subscriptionUseAgain": MessageLookupByLibrary.simpleMessage(
       "С абонементом",
     ),
@@ -1376,11 +1383,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "switchAndPrint": MessageLookupByLibrary.simpleMessage(
       "Сменить и напечатать",
     ),
-    "syncResultBody": m126,
+    "syncResultBody": m128,
     "syncResultTitle": MessageLookupByLibrary.simpleMessage(
       "Результат синхронизации",
     ),
-    "syncTransportFailed": m127,
+    "syncTransportFailed": m129,
     "syncViewFailures": MessageLookupByLibrary.simpleMessage("Открыть"),
     "tabAccount": MessageLookupByLibrary.simpleMessage("Счёт и QR"),
     "tabEvents": MessageLookupByLibrary.simpleMessage("Мероприятия"),
@@ -1401,11 +1408,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "topup": MessageLookupByLibrary.simpleMessage("Пополнить"),
     "topupBalance": MessageLookupByLibrary.simpleMessage("Пополнить баланс"),
-    "topupBonusCardNone": m128,
+    "topupBonusCardNone": m130,
     "topupBonusCashPartOnly": MessageLookupByLibrary.simpleMessage(
       "Бонус начисляется только на наличную часть",
     ),
-    "topupBonusNext": m129,
+    "topupBonusNext": m131,
     "topupConfirmAction": MessageLookupByLibrary.simpleMessage("Пополнить"),
     "topupConfirmAmount": MessageLookupByLibrary.simpleMessage(
       "Сумма пополнения",
@@ -1476,8 +1483,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "unsyncedRetryNeedsOnline": MessageLookupByLibrary.simpleMessage(
       "Чтобы отправить заново, перейдите в онлайн-режим",
     ),
-    "unsyncedSupportCode": m130,
-    "updateAvailable": m131,
+    "unsyncedSupportCode": m132,
+    "updateAvailable": m133,
     "updateCancel": MessageLookupByLibrary.simpleMessage("Отмена"),
     "updateCheck": MessageLookupByLibrary.simpleMessage("Проверить обновления"),
     "updateConfirm": MessageLookupByLibrary.simpleMessage("Продолжить"),
@@ -1519,9 +1526,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateWindowsOnly": MessageLookupByLibrary.simpleMessage(
       "Автообновление работает только в Windows",
     ),
-    "upgradeCredit": m132,
+    "upgradeCredit": m134,
     "version": MessageLookupByLibrary.simpleMessage("Версия"),
-    "vipAlreadyActive": m133,
+    "vipAlreadyActive": m135,
     "vipChargedImmediately": MessageLookupByLibrary.simpleMessage(
       "Стоимость VIP-тарифа списывается с баланса сразу при печати.",
     ),

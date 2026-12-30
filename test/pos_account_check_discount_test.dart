@@ -18,7 +18,7 @@ import 'package:cashier_app/features/pos_sale/domain/discount.dart';
 class _FakeRemote implements PosAccountRemoteDataSource {
   String? lastCheckDiscountId;
   Map<String, String>? lastEntryDiscounts;
-  ({String code, String childId})? lastPromoCode;
+  ({String code, List<String> childIds})? lastPromoCode;
 
   /// Every `fetchDiscounts` call's scope, in order.
   final List<DiscountScope> discountFetches = [];
@@ -38,7 +38,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],

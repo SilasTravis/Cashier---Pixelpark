@@ -112,6 +112,8 @@ class PromoCodeCheck extends Equatable {
     required this.discount,
     required this.expiresAt,
     this.owner,
+    this.perVisit = false,
+    this.childrenLeft,
   });
 
   final PromoCodeSource source;
@@ -133,6 +135,18 @@ class PromoCodeCheck extends Equatable {
   /// Partner codes only — a blogger code has no owner; it goes to whichever
   /// customer the cashier opens.
   final PromoCodeOwner? owner;
+
+  /// One use covers every child of the visit, so the code discounts all the
+  /// selected children. False (and on an older server) = one child.
+  final bool perVisit;
+
+  /// A per-visit code with a child limit: how many children it can still
+  /// take in this checkout. Null = no limit.
+  final int? childrenLeft;
+
+  /// The code may go to several of the selected children; otherwise the
+  /// cashier picks the one.
+  bool get coversSeveral => perVisit && childrenLeft != 1;
 
   bool get isBlogger => source == PromoCodeSource.blogger;
 
@@ -162,6 +176,8 @@ class PromoCodeCheck extends Equatable {
               firstName: owner['firstName'] as String?,
               lastName: owner['lastName'] as String?,
             ),
+      perVisit: json['perVisit'] as bool? ?? false,
+      childrenLeft: json['childrenLeft'] as int?,
     );
   }
 
@@ -174,6 +190,8 @@ class PromoCodeCheck extends Equatable {
     discount,
     expiresAt,
     owner,
+    perVisit,
+    childrenLeft,
   ];
 }
 

@@ -690,7 +690,8 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
           final alreadyOnSelectedPlan = <String>{
             if (_selectedPlan?.isPrepaid ?? false) ...passReturnedIds,
           };
-          // The partner promo code discounts ONE selected child. A child
+          // The partner promo code discounts ONE selected child (a per-visit
+          // code: every selected child who can take it). A child
           // with a pass today can't take it — the backend would fail that
           // child (a plain re-print included) rather than burn the code —
           // so the default skips those, and with none left the code stays
@@ -767,13 +768,32 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                             .firstOrNull)
                     ?.id;
 
+          // Everyone the code goes to; the children who can't take it (a pass
+          // today) keep their own discount.
+          final promoChildIds = <String>{
+            if (promoChildId != null && !promo!.coversSeveral) promoChildId,
+            if (promoChildId != null && promo!.coversSeveral)
+              ...selectedChildren
+                  .map((child) => child.id)
+                  .where((id) => !passChildIds.contains(id))
+                  .take(promo.childrenLeft ?? selectedChildren.length),
+          };
+          // Percent: the same for each. A so'm code comes off the bill once,
+          // split over the children in the order they are sent.
+          final promoShares =
+              promo?.discount.checkShares(promoChildIds.length) ??
+              const <Discount>[];
+          final promoDiscountByChild = {
+            for (final (i, id) in promoChildIds.indexed) id: promoShares[i],
+          };
+
           // A child with an entry discount pays the VIP / 1 soat price net of
           // it — a 100% discount (PREVIEW ONLY, same formula as the backend)
           // zeroes it exactly like the old free-reason flow did. The promo
           // child's discount is the code's tier, replacing any 3-dots pick.
           Discount? entryDiscountFor(String childId) {
             if (checkDiscount != null) return checkShareFor(childId);
-            if (childId == promoChildId) return promo!.discount;
+            if (promoDiscountByChild[childId] case final share?) return share;
             final id = _childEntryDiscountIds[childId];
             if (id == null) return null;
             return state.entryDiscounts.where((d) => d.id == id).firstOrNull;
@@ -884,13 +904,22 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
               upgradeDueByChild.values.fold<int>(0, (sum, v) => sum + v);
           // What the promo code takes off the prepaid tariff — shown as its
           // own row so a 100% code reads "Bepul", not a bare 0.
-          final promoDiscountUzs =
-              promoChildId != null &&
-                  (_selectedPlan?.isPrepaid ?? false) &&
-                  !alreadyOnSelectedPlan.contains(promoChildId) &&
-                  !switchPendingIds.contains(promoChildId) &&
-                  !upgradeDueByChild.containsKey(promoChildId)
-              ? promo!.discount.appliedDiscountUzs(_selectedPlan!.flatUzs ?? 0)
+          final promoDiscountUzs = (_selectedPlan?.isPrepaid ?? false)
+              ? promoChildIds
+                    .where(
+                      (id) =>
+                          !alreadyOnSelectedPlan.contains(id) &&
+                          !switchPendingIds.contains(id) &&
+                          !upgradeDueByChild.containsKey(id),
+                    )
+                    .fold<int>(
+                      0,
+                      (sum, id) =>
+                          sum +
+                          promoDiscountByChild[id]!.appliedDiscountUzs(
+                            _selectedPlan!.flatUzs ?? 0,
+                          ),
+                    )
               : 0;
           // What the check discount takes off the prepaid tariff — its own
           // row, like the promo code ([vipTotal] is already net of it).
@@ -1053,7 +1082,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                 ? _childBirthdayAges
                 : const {},
             checkShareLabels: checkShareLabels,
-            promoChildId: promoChildId,
+            promoChildIds: promoChildIds,
             promoLabel: promo == null ? null : promoCodeLabel(promo),
             onChildEntryDiscountChanged: (id, discountId, birthdayAge) =>
                 setState(() {
@@ -1181,6 +1210,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                     selectedChildren: selectedChildren,
                     passChildIds: passChildIds,
                     promoChildId: promoChildId,
+                    promoChildCount: promoChildIds.length,
                     onSubmit: (raw) => context.read<PosAccountBloc>().add(
                       PosAccountPromoCodeSubmitted(raw),
                     ),
@@ -1396,7 +1426,7 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                     : {
                         for (final entry in _childEntryDiscountIds.entries)
                           if (paidIds.contains(entry.key) &&
-                              entry.key != promoChildId)
+                              !promoChildIds.contains(entry.key))
                             entry.key: entry.value,
                       },
                 birthdayAges: checkDiscount != null
@@ -1406,14 +1436,14 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
                           // Paid children only: subscription / package
                           // children carry no entry discount, so no age.
                           if (paidIds.contains(entry.key) &&
-                              entry.key != promoChildId &&
+                              !promoChildIds.contains(entry.key) &&
                               _childEntryDiscountIds.containsKey(entry.key))
                             entry.key: entry.value,
                       },
                 checkDiscountId: checkDiscount?.id,
-                promoCode: promoChildId == null
+                promoCode: promoChildIds.isEmpty
                     ? null
-                    : (code: promo!.code, childId: promoChildId),
+                    : (code: promo!.code, childIds: promoChildIds.toList()),
                 companions: _companions,
                 products: [
                   for (final line in _cart.entries)
@@ -1706,11 +1736,12 @@ class _CustomerDetailPanelState extends State<CustomerDetailPanel> {
           for (final e in request.birthdayAges.entries)
             if (childIds.contains(e.key)) e.key: e.value,
         },
-        promoCode:
-            request.promoCode != null &&
-                childIds.contains(request.promoCode!.childId)
-            ? request.promoCode
-            : null,
+        promoCode: switch (request.promoCode) {
+          (:final code, childIds: final promoIds)
+              when promoIds.any(childIds.contains) =>
+            (code: code, childIds: promoIds.where(childIds.contains).toList()),
+          _ => null,
+        },
       ),
       // The switched children's discounted price still caps their
       // surcharge — unless it came from the check share, which this
@@ -2118,7 +2149,7 @@ class _ChildrenCard extends StatelessWidget {
     required this.childEntryDiscountIds,
     this.childBirthdayAges = const {},
     required this.onChildEntryDiscountChanged,
-    required this.promoChildId,
+    required this.promoChildIds,
     required this.promoLabel,
     required this.checkShareLabels,
     required this.addingChild,
@@ -2167,9 +2198,9 @@ class _ChildrenCard extends StatelessWidget {
   final void Function(String childId, String? discountId, int? birthdayAge)
   onChildEntryDiscountChanged;
 
-  /// The child the verified promo code discounts, and its chip text —
+  /// The children the verified promo code discounts, and their chip text —
   /// both null without a code.
-  final String? promoChildId;
+  final Set<String> promoChildIds;
   final String? promoLabel;
 
   /// childId → that child's share of the selected check discount
@@ -2254,7 +2285,9 @@ class _ChildrenCard extends StatelessWidget {
                           discountId,
                           birthdayAge,
                         ),
-                    promoLabel: child.id == promoChildId ? promoLabel : null,
+                    promoLabel: promoChildIds.contains(child.id)
+                        ? promoLabel
+                        : null,
                     checkShareLabel: checkShareLabels[child.id],
                     insideMinutes: insideMinutes[child.id],
                     subscription: subscriptionByChild[child.id],
@@ -4231,6 +4264,7 @@ class _PromoSection extends StatelessWidget {
     required this.selectedChildren,
     required this.passChildIds,
     required this.promoChildId,
+    required this.promoChildCount,
     required this.onSubmit,
     required this.onPick,
     required this.activeCount,
@@ -4249,6 +4283,9 @@ class _PromoSection extends StatelessWidget {
   /// Children holding a pass today — the code can't go to them.
   final Set<String> passChildIds;
   final String? promoChildId;
+
+  /// How many children a per-visit code goes to.
+  final int promoChildCount;
   final ValueChanged<String> onSubmit;
 
   /// Opens "Faol promokodlar" — the open customer's redeemable codes.
@@ -4338,6 +4375,16 @@ class _PromoSection extends StatelessWidget {
                   ? l10n.promoCodeChildHasPass
                   : l10n.promoCodeNoChild,
               style: p.bodyMuted.copyWith(fontSize: 11.5),
+            )
+          else if (promo!.coversSeveral)
+            Text(
+              promo!.childrenLeft == null
+                  ? l10n.promoCodeAllChildren(promoChildCount)
+                  : l10n.promoCodeLimitedChildren(
+                      promoChildCount,
+                      promo!.childrenLeft!,
+                    ),
+              style: childStyle,
             )
           else
             Row(

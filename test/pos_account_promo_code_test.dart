@@ -72,7 +72,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
 
   PosEntryResult? checkoutResult;
   ServerException? checkoutError;
-  ({String code, String childId})? lastPromoCode;
+  ({String code, List<String> childIds})? lastPromoCode;
   Map<String, String>? lastEntryDiscounts;
 
   @override
@@ -109,7 +109,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
@@ -220,7 +220,7 @@ const _checkout = PosAccountCheckoutRequested(
   products: [],
   cashUzs: 0,
   cardUzs: 0,
-  promoCode: (code: _code, childId: 'child-1'),
+  promoCode: (code: _code, childIds: ['child-1']),
 );
 
 /// Opens [customer] and waits until the bloc has settled on it.
@@ -348,7 +348,7 @@ void main() {
               products: const [],
               cashUzs: 0,
               cardUzs: 0,
-              promoCode: (code: _code, childId: 'child-1'),
+              promoCode: (code: _code, childIds: const ['child-1']),
             );
 
         expect(
@@ -365,6 +365,29 @@ void main() {
         );
       },
     );
+  });
+
+  test('several children are sent as childIds', () async {
+    final adapter = _FakeAdapter({
+      'entries': <Object>[],
+      'failures': <Object>[],
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'http://x'))
+      ..httpClientAdapter = adapter;
+    await PosAccountRemoteDataSourceImpl(dio).planEntryCheckout(
+      customerId: 7,
+      planKey: 'vip',
+      childIds: const ['child-1', 'child-2'],
+      products: const [],
+      cashUzs: 0,
+      cardUzs: 0,
+      promoCode: (code: _code, childIds: const ['child-1', 'child-2']),
+    );
+    expect((adapter.lastRequest!.data as Map<String, dynamic>)['promoCode'], {
+      'code': _code,
+      'childId': 'child-1',
+      'childIds': ['child-1', 'child-2'],
+    });
   });
 
   group('bloc', () {
@@ -456,7 +479,8 @@ void main() {
       bloc.add(_checkout);
       await bloc.stream.firstWhere((s) => !s.isBusy && s.errorCode != null);
 
-      expect(remote.lastPromoCode, (code: _code, childId: 'child-1'));
+      expect(remote.lastPromoCode?.code, _code);
+      expect(remote.lastPromoCode?.childIds, ['child-1']);
       expect(bloc.state.promo, isNull);
       expect(bloc.state.promoErrorCode, 'PROMO_CODE_ALREADY_USED');
       expect(bloc.state.promoErrorMessage, 'Promokod allaqachon ishlatilgan');
@@ -778,10 +802,151 @@ void main() {
       await tester.tap(find.text('To‘lov va chop etish'));
       await tester.pumpAndSettle();
 
-      expect(remote.lastPromoCode, (code: _code, childId: 'child-1'));
+      expect(remote.lastPromoCode?.code, _code);
+      expect(remote.lastPromoCode?.childIds, ['child-1']);
       expect(remote.lastEntryDiscounts, isEmpty);
       // Applied — the section is back to an empty "Promokod" field.
       expect(find.text(label), findsNothing);
+    });
+
+    group('a per-visit code', () {
+      PromoCodeCheck visitCode({
+        String kind = 'percent',
+        int value = 30,
+        int? childrenLeft,
+      }) => PromoCodeCheck(
+        source: PromoCodeSource.blogger,
+        code: _code,
+        partnerName: 'Pixel Park',
+        tierName: 'Promokod',
+        discount: Discount.fromJson({
+          'id': 'd-1',
+          'name': 'Promokod',
+          'kind': kind,
+          'value': value,
+          'scope': 'entry',
+        }),
+        expiresAt: null,
+        perVisit: true,
+        childrenLeft: childrenLeft,
+      );
+
+      testWidgets('discounts every selected child in one checkout', (
+        tester,
+      ) async {
+        final remote = _FakeRemote();
+        await pumpPanel(tester, remote, [
+          child('child-1', 'Aziza'),
+          child('child-2', 'Bobur'),
+          child('child-3', 'Laylo'),
+        ]);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(const ValueKey('child-select')).at(i));
+          await tester.pump();
+        }
+        await tester.tap(find.text('VIP'));
+        await tester.pumpAndSettle();
+        expect(_due(225000), findsOneWidget);
+
+        remote.check = visitCode();
+        await scan(tester);
+
+        expect(find.text('Tanlangan hamma bolaga: 3 ta'), findsOneWidget);
+        // 3 × 75 000 − 30% each.
+        expect(_due(157500), findsOneWidget);
+
+        await tester.tap(find.text('To‘lov va chop etish'));
+        await tester.pumpAndSettle();
+
+        expect(remote.lastPromoCode?.childIds, [
+          'child-1',
+          'child-2',
+          'child-3',
+        ]);
+      });
+
+      testWidgets('a child limit leaves the others at full price', (
+        tester,
+      ) async {
+        final remote = _FakeRemote();
+        await pumpPanel(tester, remote, [
+          child('child-1', 'Aziza'),
+          child('child-2', 'Bobur'),
+          child('child-3', 'Laylo'),
+        ]);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(const ValueKey('child-select')).at(i));
+          await tester.pump();
+        }
+        await tester.tap(find.text('VIP'));
+        await tester.pumpAndSettle();
+
+        remote.check = visitCode(childrenLeft: 2);
+        await scan(tester);
+
+        expect(
+          find.text('Promokod 2 ta bolaga qo‘llandi (ko‘pi bilan 2 ta)'),
+          findsOneWidget,
+        );
+        // 3 × 75 000 − 30% of two.
+        expect(_due(180000), findsOneWidget);
+
+        await tester.tap(find.text('To‘lov va chop etish'));
+        await tester.pumpAndSettle();
+        expect(remote.lastPromoCode?.childIds, ['child-1', 'child-2']);
+      });
+
+      testWidgets('a fixed code comes off the total once', (tester) async {
+        final remote = _FakeRemote();
+        await pumpPanel(tester, remote, [
+          child('child-1', 'Aziza'),
+          child('child-2', 'Bobur'),
+          child('child-3', 'Laylo'),
+        ]);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(const ValueKey('child-select')).at(i));
+          await tester.pump();
+        }
+        await tester.tap(find.text('VIP'));
+        await tester.pumpAndSettle();
+
+        remote.check = visitCode(kind: 'fixed', value: 20000);
+        await scan(tester);
+
+        // 3 × 75 000 − 20 000 in all, not from each.
+        expect(_due(205000), findsOneWidget);
+      });
+
+      testWidgets('skips a child with a pass today', (tester) async {
+        final remote = _FakeRemote()
+          ..activePasses = [
+            ActivePass(
+              childId: 'child-1',
+              planKey: 'standard',
+              planLabel: 'Standart',
+              expiresAt: DateTime(2026, 9, 28, 22),
+              dueTodayUzs: 0,
+            ),
+          ];
+        await pumpPanel(tester, remote, [
+          child('child-1', 'Aziza'),
+          child('child-2', 'Bobur'),
+          child('child-3', 'Laylo'),
+        ]);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(const ValueKey('child-select')).at(i));
+          await tester.pump();
+        }
+        await tester.tap(find.text('Standart').first);
+        await tester.pumpAndSettle();
+        remote.check = visitCode();
+        await scan(tester);
+
+        await tester.tap(find.text('Kirish (3)'));
+        await tester.pumpAndSettle();
+
+        expect(remote.lastPromoCode?.childIds, ['child-2', 'child-3']);
+      });
     });
 
     testWidgets('the code goes to a selected child without a pass today', (
@@ -814,7 +979,8 @@ void main() {
       await tester.tap(find.text('Kirish (2)'));
       await tester.pumpAndSettle();
 
-      expect(remote.lastPromoCode, (code: _code, childId: 'child-2'));
+      expect(remote.lastPromoCode?.code, _code);
+      expect(remote.lastPromoCode?.childIds, ['child-2']);
     });
 
     testWidgets('a child with a pass today never gets the code', (
@@ -897,7 +1063,8 @@ void main() {
       expect(_due(52500), findsNothing);
       await tester.tap(find.text('Davom etish'));
       await tester.pumpAndSettle();
-      expect(remote.lastPromoCode, (code: _code, childId: 'child-1'));
+      expect(remote.lastPromoCode?.code, _code);
+      expect(remote.lastPromoCode?.childIds, ['child-1']);
       expect(remote.lastReplacePlan, isFalse);
     });
 
@@ -950,7 +1117,8 @@ void main() {
 
       expect(remote.checkoutCalls, 2);
       expect(remote.lastReplacePlan, isTrue);
-      expect(remote.lastPromoCode, (code: _code, childId: 'child-1'));
+      expect(remote.lastPromoCode?.code, _code);
+      expect(remote.lastPromoCode?.childIds, ['child-1']);
     });
 
     testWidgets('✕ drops the code and restores the row\'s own discount', (
@@ -1058,7 +1226,8 @@ void main() {
     await tester.tap(find.text('To‘lov va chop etish'));
     await tester.pumpAndSettle();
 
-    expect(remote.lastPromoCode, (code: 'ALI20', childId: 'child-1'));
+    expect(remote.lastPromoCode?.code, 'ALI20');
+    expect(remote.lastPromoCode?.childIds, ['child-1']);
   });
 
   group('PromoCodeField', () {

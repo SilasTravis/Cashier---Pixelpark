@@ -152,7 +152,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],

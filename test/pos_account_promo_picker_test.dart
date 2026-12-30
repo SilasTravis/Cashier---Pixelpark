@@ -93,7 +93,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
   final List<String> verified = [];
   final List<int?> verifiedFor = [];
   int listCalls = 0;
-  ({String code, String childId})? lastPromoCode;
+  ({String code, List<String> childIds})? lastPromoCode;
 
   @override
   Future<List<CustomerPromoCode>> fetchCustomerPromoCodes(
@@ -124,7 +124,7 @@ class _FakeRemote implements PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
@@ -321,7 +321,7 @@ void main() {
           products: const [],
           cashUzs: 0,
           cardUzs: 0,
-          promoCode: (code: code, childId: 'child-1'),
+          promoCode: (code: code, childIds: const ['child-1']),
         );
         return (adapter.last.data as Map<String, dynamic>)['promoCode']
             as Map<String, dynamic>;
@@ -594,7 +594,8 @@ void main() {
         await tester.tap(find.text('To‘lov va chop etish'));
         await tester.pumpAndSettle();
 
-        expect(remote.lastPromoCode, (code: _ref, childId: 'child-1'));
+        expect(remote.lastPromoCode?.code, _ref);
+        expect(remote.lastPromoCode?.childIds, ['child-1']);
       },
     );
 

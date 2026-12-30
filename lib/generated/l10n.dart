@@ -3084,6 +3084,26 @@ class AppLocalization {
     );
   }
 
+  /// `All selected children: {count}`
+  String promoCodeAllChildren(int count) {
+    return Intl.message(
+      'All selected children: $count',
+      name: 'promoCodeAllChildren',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Promo code applied to {count} (up to {max} children)`
+  String promoCodeLimitedChildren(int count, int max) {
+    return Intl.message(
+      'Promo code applied to $count (up to $max children)',
+      name: 'promoCodeLimitedChildren',
+      desc: '',
+      args: [count, max],
+    );
+  }
+
   /// `Select a child for the promo code`
   String get promoCodeNoChild {
     return Intl.message(

@@ -138,7 +138,7 @@ abstract class PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
@@ -507,7 +507,7 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
     Map<String, int> birthdayAges = const {},
     int companions = 0,
     String? discountId,
-    ({String code, String childId})? promoCode,
+    ({String code, List<String> childIds})? promoCode,
     String? checkDiscountId,
     bool replacePlan = false,
     List<String> subscriptionChildIds = const [],
@@ -550,7 +550,10 @@ class PosAccountRemoteDataSourceImpl implements PosAccountRemoteDataSource {
                 'codeId': id
               else
                 'code': promoCode.code,
-              'childId': promoCode.childId,
+              'childId': promoCode.childIds.first,
+              // Only a per-visit code goes to several children; the field is
+              // left out otherwise, so an older server still accepts it.
+              if (promoCode.childIds.length > 1) 'childIds': promoCode.childIds,
             },
           'checkDiscountId': ?checkDiscountId,
           if (replacePlan) 'replacePlan': true,

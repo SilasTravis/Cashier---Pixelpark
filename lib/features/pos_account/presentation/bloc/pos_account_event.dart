@@ -274,7 +274,7 @@ class PosAccountCheckoutRequested extends PosAccountEvent {
   /// A verified partner promo code and the ONE child it discounts (that
   /// child is left out of [entryDiscounts]). Claimed server-side before any
   /// money moves.
-  final ({String code, String childId})? promoCode;
+  final ({String code, List<String> childIds})? promoCode;
 
   /// "Chek chegirmasi" (Butun chek): a check-scope discount for every
   /// child. When set, [entryDiscounts] is empty and [promoCode] null.
